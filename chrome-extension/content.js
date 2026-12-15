@@ -428,6 +428,52 @@
     }
   }
 
+  function sameText(a, b) {
+    return String(a || '').replace(/\s+/g, ' ').trim() === String(b || '').replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * 폼 제목과 설명을 넣습니다.
+   * 설명은 넣은 직후에 다른 곳(문서 제목, 질문 추가 등)을 건드리면 저장되기 전에 이전 값으로 되돌아가요.
+   * 그래서 ① 문서 제목을 먼저 바꾸고 ② 제목·설명을 넣은 뒤 ③ 포커스를 빼서 확정하고 ④ 저장될 때까지 기다린 다음
+   * ⑤ 값이 그대로인지 확인해서, 사라졌으면 다시 넣습니다.
+   */
+  async function fillHeader(survey) {
+    // ① 문서 제목 (드라이브에 보이는 파일 이름)
+    var docTitle = byLabel(L.docTitle, document, 'input')[0];
+    if (survey.title && docTitle && docTitle.value !== survey.title) {
+      setText(docTitle, survey.title);
+      docTitle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+      docTitle.blur();
+      await sleep(1500);
+    }
+
+    var wanted = [survey.title, survey.description];
+    for (var attempt = 0; attempt < 3; attempt++) {
+      var changed = false;
+      for (var i = 0; i < 2; i++) {
+        if (!wanted[i]) continue;
+        var box = headerBoxes()[i];
+        if (!box || sameText(box.innerText, wanted[i])) continue;
+        setText(box, wanted[i]);      // ② 제목·설명 입력
+        changed = true;
+        await sleep(300);
+      }
+      if (!changed) return;            // 이미 원하는 값이면 끝
+
+      // ③ 포커스를 빼서 확정 → ④ 저장될 때까지 대기
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      await sleep(2000);
+
+      // ⑤ 확인
+      var head = headerBoxes();
+      var ok = (!wanted[0] || sameText(head[0] && head[0].innerText, wanted[0])) &&
+               (!wanted[1] || sameText(head[1] && head[1].innerText, wanted[1]));
+      if (ok) return;
+    }
+    throw new Error('설문 제목·설명이 저장되지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+  }
+
   async function runFill(survey, options) {
     options = options || { required: true };
     cancelled = false;
@@ -439,17 +485,7 @@
       }
 
       ui.progress('제목과 설명 입력 중…', 0);
-      var head = headerBoxes();
-      if (survey.title && head[0]) { setText(head[0], survey.title); await sleep(300); }
-      head = headerBoxes();
-      if (survey.description && head[1]) { setText(head[1], survey.description); await sleep(300); }
-      var docTitle = byLabel(L.docTitle, document, 'input')[0];
-      if (survey.title && docTitle) {
-        setText(docTitle, survey.title);
-        docTitle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-        docTitle.blur();
-        await sleep(300);
-      }
+      await fillHeader(survey);
 
       var n = survey.questions.length;
       for (var i = 0; i < n; i++) {
