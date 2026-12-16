@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 길동무 메뉴 구조도</title>
+<style>
+  :root {
+    --page: #f6f7f9; --surface: #ffffff; --ink: #1f1f1f; --ink2: #595959; --ink3: #8a8a8a;
+    --line: #d9dde3; --dash: #9aa3ad;
+    --t1: #257de0; --t2: #00b894; --t3: #f47230; --t5: #d6538a; --alert: #f2a600;
+    --alert-soft: #fff6e0; --phone: #2b2e33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #16181b; --surface: #202327; --ink: #f0f0f0; --ink2: #b9bec5; --ink3: #8d939b;
+      --line: #3a3f46; --dash: #6c747e;
+      --t1: #519ced; --t2: #2fd0a9; --t3: #f78a55; --t5: #f29bc0; --alert: #f5b833;
+      --alert-soft: #33291a; --phone: #0c0d0f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; line-height: 1.5;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; container-type: inline-size; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: var(--ink2); margin: 0 0 20px; font-size: 14px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--ink2); margin-bottom: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { width: 26px; height: 16px; border-radius: 4px; display: inline-block; }
+  .sw.solid { background: var(--surface); border: 1.5px solid var(--ink3); }
+  .sw.dashed { border: 1.5px dashed var(--dash); }
+  .sw.alert { background: var(--alert-soft); border: 1.5px solid var(--alert); }
+  .num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+         font-size: 11px; font-weight: 700; background: var(--ink); color: var(--surface); flex: none; }
+  .tag { font-size: 11px; font-weight: 700; color: var(--ink3); border: 1px dashed var(--dash); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
+
+  .figure { background: var(--surface); border-radius: 16px; padding: 24px 20px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .why { margin-top: 16px; background: var(--surface); border-radius: 14px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .why h2 { font-size: 16px; margin: 0 0 6px; }
+  .why p { margin: 0 0 5px; font-size: 14px; }
+  .src { margin-top: 10px; font-size: 12.5px; color: var(--ink3); }
+  .src a { color: var(--t1); }
+
+  /* 처음 실행, 알림 띠 */
+  .start { display: flex; flex-direction: column; align-items: center; }
+  .app { background: var(--ink); color: var(--surface); border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 17px; text-align: center; }
+  .app small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
+  .vline { width: 3px; height: 18px; background: var(--ink3); }
+  .setup { border: 1.5px solid var(--ink3); border-radius: 10px; padding: 8px 14px; font-size: 13px; text-align: center; max-width: 380px; background: var(--surface); }
+  .setup b { display: block; font-size: 14px; }
+  .alerts { margin-top: 20px; border: 1.5px solid var(--alert); background: var(--alert-soft); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; }
+  .alerts > b { font-size: 14.5px; }
+  .alerts .chip { background: var(--surface); border-radius: 8px; padding: 6px 10px; color: var(--ink2); }
+  .alerts .chip b { color: var(--ink); }
+
+  /* 휴대폰 첫 화면 카드 */
+  .phone { margin: 0 auto; width: 100%; max-width: 460px; background: var(--phone); border-radius: 34px; padding: 14px 12px 18px; }
+  .screen { background: var(--page); border-radius: 24px; padding: 14px 12px 12px; }
+  .notch { width: 90px; height: 6px; border-radius: 3px; background: #555a61; margin: 0 auto 12px; }
+  .next { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1.5px solid var(--t1); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; color: var(--ink2); }
+  .next b { color: var(--ink); font-size: 13.5px; display: block; }
+  .ask { font-size: 17px; font-weight: 800; margin: 14px 2px 10px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: var(--surface); border-radius: 14px; padding: 10px; border-top: 6px solid var(--c); display: flex; flex-direction: column; gap: 6px; }
+  .card .big { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+  .card .big i { font-style: normal; font-size: 20px; }
+  .card .who { font-size: 11.5px; color: var(--ink3); margin-top: -4px; }
+  .opens { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .opens li { font-size: 12px; color: var(--ink2); border: 1.5px solid var(--c); border-radius: 8px; padding: 5px 7px; display: flex; gap: 5px; align-items: flex-start; }
+  .opens li b { color: var(--ink); }
+  .opens li .num { min-width: 18px; height: 18px; font-size: 10.5px; }
+  .opens li.nice { border: 1.5px dashed var(--dash); }
+  .opens li.nice .num { background: var(--ink3); }
+  .tabbar { margin-top: 12px; display: flex; justify-content: space-around; font-size: 11.5px; color: var(--ink3); border-top: 1px solid var(--line); padding-top: 8px; }
+  .tabbar span.on { color: var(--ink); font-weight: 700; }
+  @container (max-width: 400px) { .cards { grid-template-columns: 1fr; } }
+
+  /* 외국인 여행자 흐름에서 찾아 추가한 메뉴 */
+  :root { --add: #7b5cd6; --add-soft: #f1edfc; }
+  @media (prefers-color-scheme: dark) { :root { --add: #a68cf0; --add-soft: #29223f; } }
+  .sw.add-sw { background: var(--add-soft); border: 2px solid var(--add); }
+  .addbadge { background: var(--add); color: #fff; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .card.added { grid-column: 1 / -1; border-top-color: var(--add); box-shadow: 0 0 0 2px var(--add) inset; }
+  .card.added .opens li { border-color: var(--add); }
+  .setup .add-line { display: block; margin-top: 4px; color: var(--add); font-weight: 700; }
+  .addnote { margin-top: 12px; border-left: 4px solid var(--add); background: var(--add-soft); border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 13px; color: var(--ink2); }
+  .fixnote { margin-top: 6px; background: var(--add-soft); border-radius: 8px; padding: 7px 10px; color: var(--ink); font-size: 13px; }
+  .fixnote b { color: var(--add); }
+
+  /* 페이지 안 목차 */
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .toc a { font-size: 13px; color: var(--ink); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+  .toc a:hover { border-color: var(--ink3); }
+  .part { font-size: 20px; margin: 40px 0 6px; }
+  .part:first-of-type { margin-top: 0; }
+
+  /* ===== 이용 흐름도 ===== */
+  :root { --risk: #d33a2c; --risk-soft: #fdecea; }
+  @media (prefers-color-scheme: dark) { :root { --risk: #ff7b6e; --risk-soft: #3a1f1c; } }
+  .scene { background: var(--surface); border-radius: 14px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+  .scene dt { color: var(--ink3); font-size: 13px; }
+  .scene dd { margin: 0; }
+  .legend .sw.screen-sw { background: var(--surface); border: 1.5px solid var(--ink3); }
+  .legend .sw.risk-sw { background: var(--risk-soft); border: 2px solid var(--risk); }
+  .dia { display: inline-block; width: 13px; height: 13px; transform: rotate(45deg); border: 2px solid var(--ink); background: var(--surface); margin: 0 3px; }
+
+  .flow { position: relative; margin-top: 16px; background: var(--surface); border-radius: 16px; padding: 22px 18px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .steps { list-style: none; margin: 0; padding: 0 0 0 34px; position: relative; display: flex; flex-direction: column; gap: 14px; }
+  .steps::before { content: ""; position: absolute; left: 14px; top: 10px; bottom: 10px; width: 3px; background: var(--line); border-radius: 2px; }
+  .st { position: relative; }
+  .st > .mk { position: absolute; left: -34px; top: 8px; width: 28px; height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 800; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink3); color: var(--ink2); }
+  .st.decision > .mk { border-radius: 4px; transform: rotate(45deg); width: 24px; height: 24px; left: -32px; top: 10px; border-color: var(--ink); }
+  .st.decision > .mk span { transform: rotate(-45deg); }
+  .box { border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--ink2); background: var(--surface); border: 1.5px solid var(--line); }
+  .box h3 { margin: 0 0 3px; font-size: 15px; color: var(--ink); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .box p { margin: 0; }
+  .kind { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 0 6px; color: var(--ink2); background: var(--page); }
+  .st.scr .box { border-color: var(--ink3); }
+  .st.scr > .mk { border-color: var(--ink3); color: var(--ink2); }
+  .st.alert .box { border-color: var(--alert); background: var(--alert-soft); }
+  .st.alert > .mk { border-color: var(--alert); }
+  .st.terminal .box { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .st.terminal .box h3 { color: var(--surface); }
+  .st.terminal > .mk { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .st.decision .box { border: 2px solid var(--ink); }
+  .shot { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .shot > span { display: block; background: var(--page); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; }
+  .opts { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .opt { font-size: 12.5px; border: 1.5px solid var(--ink3); border-radius: 8px; padding: 4px 9px; color: var(--ink); background: var(--surface); }
+  .opt .go { color: var(--ink3); margin-left: 4px; }
+  .opt.bad { border-color: var(--risk); color: var(--risk); background: var(--risk-soft); font-weight: 700; }
+
+  /* 헤맬 만한 지점 */
+  .st.risk .box { border: 2px solid var(--risk); }
+  .st.risk > .mk { border-color: var(--risk); color: var(--risk); }
+  .rbadge { background: var(--risk); color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 7px; }
+  .rnote { margin-top: 8px; background: var(--risk-soft); border-radius: 8px; padding: 7px 10px; color: var(--risk); font-size: 13px; }
+  .rnote b { font-weight: 800; }
+  .back { margin-top: 6px; font-size: 12.5px; color: var(--ink3); }
+  .tapcount { margin-top: 14px; font-size: 13px; color: var(--ink2); background: var(--page); border-radius: 10px; padding: 8px 12px; }
+
+  .risk-table { margin-top: 16px; background: var(--surface); border-radius: 16px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .risk-table h3 { margin: 0 0 10px; font-size: 16px; color: var(--risk); }
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 12.5px; color: var(--ink2); background: var(--page); }
+  td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>제주 길동무 메뉴 구조도</h1>
+  <p class="sub">상황 버튼 첫 화면 · "지금 무슨 일이에요?" · docs/기능목록.md의 '꼭 필요' 기능 4개(①②④⑧) · 핵심 페르소나 김수진(가족 렌터카 여행자) 기준</p>
+
+  <nav class="toc" aria-label="이 페이지의 내용"><a href="#menu">1. 메뉴 구조도</a><a href="#userflow">2. 이용 흐름도 · 비 오는 둘째 날 아침</a><a href="#emmaflow">3. 외국인 여행자가 따라가면</a></nav>
+
+  <h2 class="part" id="menu">1. 메뉴 구조도</h2>
+  <div class="legend" aria-label="범례">
+    <span><i class="sw solid"></i>꼭 필요 (첫 버전)</span>
+    <span><i class="sw dashed"></i>있으면 좋음 (다음 버전)</span>
+    <span><i class="sw alert"></i>앱을 열지 않아도 오는 알림</span>
+    <span><i class="sw add-sw"></i>외국인 여행자 흐름에서 찾아 추가한 메뉴</span>
+    <span><i class="num">1</i>기능목록.md의 기능 번호</span>
+  </div>
+
+  <section class="figure" aria-label="메뉴 구조도">
+    <div class="start">
+      <div class="app">제주 길동무<small>상황 버튼 첫 화면</small></div>
+      <div class="vline"></div>
+      <div class="setup"><b>처음 실행 · 언어, 동행, 이동 수단 고르기</b>고른 대로 아래 카드의 순서와 내용이 바뀜 (가족이면 '아이랑 쉴 곳'이 위로)<span class="add-line">추가 · 맨 처음 언어 고르기 (한국어 / English / 中文 / 日本語) → 화면·카드·알림이 모두 그 언어로 <span class="num" style="background:var(--add)">9</span></span></div>
+      <div class="vline"></div>
+    </div>
+    <div class="phone" role="img" aria-label="첫 화면: 다음 일정 띠와 상황 버튼 카드 4개, 외국인 여행자용으로 추가한 카드 1개">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="next"><span class="num">1</span><div><b>다음: 성산일출봉 · 14:30 출발</b>애월에서 1시간 20분 · 누르면 오늘 일정 전체</div></div>
+        <div class="ask">지금 무슨 일이에요?</div>
+        <div class="cards">
+          <div class="card" style="--c: var(--t5)">
+            <div class="big"><i>🌧️</i>비가 와요</div>
+            <div class="who">비 오는 차 안에서 · 김수진</div>
+            <ul class="opens">
+              <li><span class="num">4</span><span><b>근처 실내 장소</b> 이동 시간 순</span></li>
+              <li><span class="num">4</span><span><b>오늘 일정 바꾸기</b> 한 번에</span></li>
+            </ul>
+          </div>
+          <div class="card" style="--c: var(--t2)">
+            <div class="big"><i>🚻</i>아이랑 쉴 곳</div>
+            <div class="who">점심 전 길에서 · 김수진</div>
+            <ul class="opens">
+              <li><span class="num">8</span><span><b>화장실·주차장·유아 의자·수유실</b> 지도</span></li>
+              <li class="nice"><span class="num">5</span><span>웨이팅·혼잡도 <span class="tag">있으면 좋음</span></span></li>
+              <li class="nice"><span class="num">7</span><span>가격·후기 <span class="tag">있으면 좋음</span></span></li>
+            </ul>
+          </div>
+          <div class="card" style="--c: var(--t1)">
+            <div class="big"><i>🗓️</i>일정 짜기·바꾸기</div>
+            <div class="who">전날 밤 숙소 · 여행 중 아침 · 김수진 (여행 중 아침에는 '오늘 일정 바꾸기'로 보임)</div>
+            <ul class="opens">
+              <li><span class="num">1</span><span><b>갈 곳 고르면</b> 이동·쉬는 시간 넣어 순서 짜기</span></li>
+              <li><span class="num">1</span><span><b>바꾸기 전 미리 보기</b>, 확정 뒤 되돌리기</span></li>
+              <li class="nice"><span class="num">6</span><span>영업시간·휴무 <span class="tag">있으면 좋음</span></span></li>
+            </ul>
+          </div>
+          <div class="card" style="--c: var(--t3)">
+            <div class="big"><i>🚌</i>버스 언제 와요</div>
+            <div class="who">시골 정류장에서 · 이현우</div>
+            <ul class="opens">
+              <li><span class="num">2</span><span><b>다음 버스</b> 도착까지 남은 시간</span></li>
+              <li><span class="num">2</span><span><b>막차 알림</b> 30분 전</span></li>
+              <li class="nice"><span class="num">3</span><span>버스만으로 코스 <span class="tag">있으면 좋음</span></span></li>
+            </ul>
+          </div>
+          <div class="card added" style="--c: var(--add)">
+            <div class="big"><i>🗣️</i>말이 안 통해요 <span class="addbadge">추가</span></div>
+            <div class="who">택시 앞·식당에서 · Emma (한국어가 아닌 언어를 고르면 첫 화면 위쪽에)</div>
+            <ul class="opens">
+              <li><span class="num">9</span><span><b>한국어 주소 카드</b> 가려는 곳 주소를 한국어로 크게 띄워 택시 기사에게 보여 주기</span></li>
+              <li><span class="num">9</span><span><b>메뉴 번역</b> 메뉴판 사진을 찍으면 내 언어로</span></li>
+              <li><span class="num">9</span><span><b>한국어 한마디 카드</b> "여기로 가 주세요", "이거 하나 주세요"를 화면으로 보여 주기</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tabbar"><span class="on">홈</span><span>내 일정</span><span>저장한 곳</span></div>
+      </div>
+    </div>
+    <div class="alerts" role="group" aria-label="푸시 알림">
+      <b>🔔 알림 (앱을 열지 않아도)</b>
+      <span class="chip"><b>날씨 대안 <span class="num">4</span></b> 누르면 '비가 와요' 화면으로</span>
+      <span class="chip"><b>막차 <span class="num">2</span></b> 누르면 '버스 언제 와요'로</span>
+    </div>
+    <p class="addnote"><b style="color:var(--add)">추가한 메뉴</b> · <a href="#emmaflow">3. 외국인 여행자 흐름도</a>에서 막힌 곳을 풀려고 넣었어요. 기능목록.md에서는 '나중에'였던 <span class="num">9</span> 메뉴 번역·한국어 주소 카드를 언어 고르기와 함께 앞당긴 거예요. 장소 자세히 보기 화면에는 '한국어 주소 보여 주기' 버튼도 붙어요.</p>
+  </section>
+
+  <section class="why">
+    <h2>왜 이렇게 구성했나요</h2>
+    <p>① 김수진이 앱을 여는 건 대개 <b>급한 순간</b>(비, 화장실)이라, 메뉴를 고르는 대신 <b>지금 상황을 누르면 바로</b> 답이 나오게 했어요. 한 번 누르면 끝나요.</p>
+    <p>② 앱에서 가장 중요한 점 1위가 '쉽고 빠른 사용'(22%)이라, 메뉴 이름을 기능이 아니라 <b>여행자의 말</b>("비가 와요")로 썼어요.</p>
+    <p>③ 첫 화면 자체가 메뉴라서 <b>휴대폰 첫 화면의 카드</b> 모양으로 그렸어요. 카드 안은 누르면 열리는 화면이에요.</p>
+    <p class="src">근거: <a href="docs/기능목록.md">docs/기능목록.md</a> · <a href="docs/페르소나.md">docs/페르소나.md</a> · <a href="report.html#insights">설문 리포트 인사이트</a> · 숫자는 AI로 만든 가상 응답 50건 기준</p>
+  </section>
+
+  <!-- ================= 이용 흐름도 ================= -->
+  <h2 class="part" id="userflow">2. 이용 흐름도 · 비 오는 둘째 날 아침</h2>
+  <p class="sub">핵심 페르소나 김수진이 앱을 열어 오늘 일정을 정할 때까지 · 위 메뉴 구조(상황 버튼 첫 화면)를 고치기 전 이름('내일 일정 짜기')으로 따라가 본 흐름 · 찾은 문제 R1은 메뉴에서 고쳤어요</p>
+
+  <dl class="scene" aria-label="장면">
+    <dt>누가</dt><dd><b>김수진 (42세)</b> · 남편, 아이 둘(9세, 6세)과 3박 4일 렌터카 여행</dd>
+    <dt>언제·어디서</dt><dd><b>둘째 날 아침 7:30</b>, 애월 숙소 · 창밖에 비가 오기 시작함</dd>
+    <dt>원래 일정</dt><dd>10:00 성산일출봉(야외) → 13:00 점심 → 15:00 섭지코지(야외)</dd>
+    <dt>목표</dt><dd>아이들이 지치지 않고, 비가 와도 하루를 망치지 않는 오늘 일정 정하기</dd>
+  </dl>
+
+  <div class="legend" aria-label="흐름도 범례" style="margin-top:16px">
+    <span><i class="sw screen-sw"></i>앱 화면</span>
+    <span><i class="dia"></i>선택 지점</span>
+    <span><i class="sw alert"></i>알림</span>
+    <span><i class="sw risk-sw"></i>헤맬 만한 지점</span>
+  </div>
+
+  <section class="flow" aria-label="이용 흐름도">
+    <ol class="steps">
+      <li class="st terminal"><span class="mk">▶</span>
+        <div class="box"><h3>시작 · 7:30 숙소, 비가 온다</h3><p>"오늘 성산일출봉 가도 되나?"</p></div></li>
+
+      <li class="st alert"><span class="mk">🔔</span>
+        <div class="box"><h3>날씨 대안 알림 <span class="num">4</span> <span class="kind">알림</span></h3><p>"오늘 오후까지 비 · 성산일출봉(야외) 일정을 바꿀까요?"</p></div></li>
+
+      <li class="st decision"><span class="mk"><span>A</span></span>
+        <div class="box"><h3>알림을 봤나요?</h3>
+          <div class="opts"><span class="opt">봤어요 → 알림 누르기<span class="go">→ ③으로 바로</span></span><span class="opt">못 봤어요 → 앱을 직접 열기<span class="go">→ ①</span></span></div></div></li>
+
+      <li class="st scr"><span class="mk">1</span>
+        <div class="box"><h3>첫 화면 <span class="kind">화면</span></h3>
+          <div class="shot"><span>다음: 성산일출봉 · 8:40 출발 (애월에서 1시간 20분)</span><span>지금 무슨 일이에요? · 비가 와요 / 아이랑 쉴 곳 / 내일 일정 짜기 / 버스 언제 와요</span></div></div></li>
+
+      <li class="st decision risk"><span class="mk"><span>B</span></span>
+        <div class="box"><h3>어느 카드를 누를까? <span class="rbadge">헤맬 수 있어요 R1</span></h3>
+          <div class="opts"><span class="opt">'비가 와요'<span class="go">→ ③</span></span><span class="opt bad">'내일 일정 짜기'<span class="go">→ ② 잘못 들어감</span></span><span class="opt">'다음: 성산일출봉' 띠<span class="go">→ 오늘 일정 전체 (바꾸는 버튼 없음)</span></span></div>
+          <div class="rnote"><b>왜 헤매나:</b> 바꾸려는 건 '오늘' 일정인데 카드에는 '내일'이라고 써 있어요. 일정을 고치려면 일정 카드를 누르는 게 자연스러워요.</div>
+          <div class="fixnote"><b>고침</b> 카드 이름을 <b>'일정 짜기·바꾸기'</b>로 바꿨어요. 여행 중 아침에는 '오늘 일정 바꾸기'로 보여서, 일정 카드를 눌러도 오늘 일정을 바꾸는 화면으로 가요. (메뉴 구조도 · <a href="docs/화면목록.md">화면목록 S2</a>)</div></div></li>
+
+      <li class="st scr risk"><span class="mk">2</span>
+        <div class="box"><h3>일정 만들기 화면 (잘못 들어온 곳) <span class="kind">화면</span></h3><p>새 일정을 처음부터 짜는 화면이라 오늘 일정이 보이지 않음</p>
+          <div class="back">↩ 뒤로 가기 → ① 첫 화면 → '비가 와요'를 다시 누름 (2번 더 누름)</div></div></li>
+
+      <li class="st scr"><span class="mk">3</span>
+        <div class="box"><h3>'비가 와요' 화면 <span class="num">4</span> <span class="kind">화면</span></h3>
+          <div class="shot"><span>⚠ 영향받는 일정: 10:00 성산일출봉 · 15:00 섭지코지 (둘 다 야외)</span><span>근처 실내 장소 (이동 시간 순, 가족 필터 켜짐 <span class="num">8</span>)</span><span>· 아르떼뮤지엄 15분 · 키즈카페 10분 · 아쿠아플라넷 50분</span></div></div></li>
+
+      <li class="st decision risk"><span class="mk"><span>C</span></span>
+        <div class="box"><h3>어느 실내 장소로 갈까? <span class="rbadge">헤맬 수 있어요 R2</span></h3>
+          <div class="opts"><span class="opt">아르떼뮤지엄 (15분)</span><span class="opt">키즈카페 (10분)</span><span class="opt">아쿠아플라넷 (50분)</span><span class="opt">장소를 눌러 자세히 보기<span class="go">→ ④</span></span></div>
+          <div class="rnote"><b>왜 헤매나:</b> 이동 시간만으로는 고르기 어려워요. 6세 아이도 즐길 수 있는지, 오늘 문을 여는지, 비 오는 날이라 붐비지 않는지 알 수 없어요. 영업시간 <span class="num">6</span>·혼잡도 <span class="num">5</span>는 다음 버전 기능이에요.</div></div></li>
+
+      <li class="st scr"><span class="mk">4</span>
+        <div class="box"><h3>장소 자세히 보기 <span class="kind">화면</span></h3>
+          <div class="shot"><span>아르떼뮤지엄 · 애월에서 15분 · 실내</span><span>편의시설 <span class="num">8</span> 주차장 ✓ · 화장실 ✓ · 수유실 ✓ · 유모차 ✓</span><span>[ 오늘 일정에 넣기 ]</span></div></div></li>
+
+      <li class="st decision risk"><span class="mk"><span>D</span></span>
+        <div class="box"><h3>일정을 얼마나 바꿀까? <span class="rbadge">헤맬 수 있어요 R3</span></h3>
+          <div class="opts"><span class="opt">성산일출봉만 바꾸기</span><span class="opt">오늘 남은 일정 다시 짜기</span></div>
+          <div class="rnote"><b>왜 헤매나:</b> 누르기 전에는 점심 장소와 오후 섭지코지가 어떻게 되는지 알 수 없어서 망설여요. 한 번 바꾸면 원래 일정으로 돌아갈 수 있는지도 몰라요.</div></div></li>
+
+      <li class="st scr"><span class="mk">5</span>
+        <div class="box"><h3>바뀐 오늘 일정 미리 보기 <span class="num">1</span> <span class="kind">화면</span></h3>
+          <div class="shot"><span>9:30 출발 → 9:45 아르떼뮤지엄 → 12:30 점심(근처) → 14:30 실내 장소 2</span><span>이동 시간과 쉬는 시간이 다시 계산됨</span></div></div></li>
+
+      <li class="st decision"><span class="mk"><span>E</span></span>
+        <div class="box"><h3>이대로 할까요?</h3>
+          <div class="opts"><span class="opt">좋아요<span class="go">→ ⑥</span></span><span class="opt">다시 고르기<span class="go">→ ③ 실내 장소 목록으로</span></span></div></div></li>
+
+      <li class="st scr"><span class="mk">6</span>
+        <div class="box"><h3>첫 화면 (일정 확정) <span class="kind">화면</span></h3>
+          <div class="shot"><span>다음: 아르떼뮤지엄 · 9:30 출발 (15분)</span></div></div></li>
+
+      <li class="st decision risk"><span class="mk"><span>F</span></span>
+        <div class="box"><h3>점심 식당도 정할까? <span class="rbadge">헤맬 수 있어요 R4</span></h3>
+          <div class="opts"><span class="opt">지금 정하기<span class="go">→ 첫 화면 → '아이랑 쉴 곳' → 유아 의자 식당</span></span><span class="opt">가는 길에 정하기</span></div>
+          <div class="rnote"><b>왜 헤매나:</b> 미리 보기의 '12:30 점심(근처)'를 눌러도 식당을 고를 수 없어요. 첫 화면으로 돌아가 다른 카드를 찾아야 해서, 일정 속 점심과 식당 찾기가 끊겨 있어요.</div></div></li>
+
+      <li class="st terminal"><span class="mk">■</span>
+        <div class="box"><h3>끝 · 오늘 일정 확정</h3><p>실내 위주 일정으로 9:30에 출발</p></div></li>
+    </ol>
+    <p class="tapcount"><b>누르는 횟수</b> · 알림을 누른 경우: 알림 → 장소 → 일정에 넣기 → 바꾸는 범위 → 좋아요 = <b>5번</b> · 앱을 직접 열어 바로 찾은 경우 <b>5번</b> · '내일 일정 짜기'로 잘못 들어간 경우 <b>7번</b></p>
+  </section>
+
+  <section class="risk-table" aria-labelledby="risk-title">
+    <h3 id="risk-title">헤맬 만한 지점 4곳과 고칠 방법</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th scope="col">지점</th><th scope="col">어디서</th><th scope="col">무엇 때문에</th><th scope="col">고칠 방법 (아이디어)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rbadge">R1</span></td><td>B · 첫 화면 카드 고르기</td><td>오늘 일정을 바꾸려는데 카드 이름이 '내일 일정 짜기'</td><td><span class="addbadge">고침</span> 카드 이름을 '일정 짜기·바꾸기'로 바꾸고, 여행 중 아침에는 '오늘 일정 바꾸기'로 보여 주기 (메뉴 구조도에 반영)</td></tr>
+          <tr><td><span class="rbadge">R2</span></td><td>C · 실내 장소 고르기</td><td>아이 나이에 맞는지, 오늘 여는지, 붐비는지 모름</td><td>목록에 '아이 OK'·'오늘 영업' 표시만이라도 첫 버전에 넣기 (영업시간 <span class="num">6</span> 일부를 앞당김)</td></tr>
+          <tr><td><span class="rbadge">R3</span></td><td>D · 바꾸는 범위 고르기</td><td>누르면 남은 일정이 어떻게 될지, 되돌릴 수 있는지 모름</td><td>두 버튼 아래에 바뀐 결과를 짧게 미리 보여 주고, 확정 뒤 '원래 일정으로 되돌리기' 두기</td></tr>
+          <tr><td><span class="rbadge">R4</span></td><td>F · 점심 식당 정하기</td><td>일정 속 '점심'에서 식당 찾기로 바로 갈 수 없음</td><td>일정의 '점심' 칸을 누르면 그 시간 근처의 유아 의자·화장실 식당(<span class="num">8</span>)을 바로 보여 주기</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 외국인 여행자 흐름도 ================= -->
+  <h2 class="part" id="emmaflow">3. 외국인 여행자가 따라가면 · Emma의 비 오는 둘째 날 아침</h2>
+  <p class="sub">같은 흐름(2번)을 한국어를 모르는 Emma가 따라가면 어디서 막히는지 · 빨간색은 막히는 곳, 보라색은 추가한 메뉴로 풀리는 방법</p>
+
+  <dl class="scene" aria-label="장면">
+    <dt>누가</dt><dd><b>Emma Clarke (29세)</b> · 호주에서 온 그래픽 디자이너, 파트너와 3일 여행 · 한국어를 읽지 못함 · 버스와 택시로 이동</dd>
+    <dt>언제·어디서</dt><dd><b>둘째 날 아침 8:00</b>, 제주시 숙소 · 비가 옴</dd>
+    <dt>원래 일정</dt><dd>10:00 버스로 협재해수욕장(야외) → 점심 근처 국숫집 → 15:00 한림공원(야외)</dd>
+    <dt>목표</dt><dd>말이 안 통해도 둘이서 실내 위주로 오늘 일정을 정하고 찾아가기</dd>
+  </dl>
+
+  <div class="legend" aria-label="흐름도 범례" style="margin-top:16px">
+    <span><i class="sw screen-sw"></i>앱 화면</span>
+    <span><i class="dia"></i>선택 지점</span>
+    <span><i class="sw alert"></i>알림</span>
+    <span><i class="sw risk-sw"></i>막히는 곳</span>
+    <span><i class="sw add-sw"></i>추가한 메뉴로 풀림</span>
+  </div>
+
+  <section class="flow" aria-label="Emma 이용 흐름도">
+    <ol class="steps">
+      <li class="st scr risk"><span class="mk">0</span>
+        <div class="box"><h3>(첫날) 처음 실행 화면 <span class="kind">화면</span> <span class="rbadge">막힘 E0</span></h3>
+          <div class="shot"><span>"동행을 골라 주세요 · 가족 / 커플 / 혼자" — 모두 한국어</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 언어를 고르는 단계가 없어서 첫 화면부터 읽을 수 없어요. 대충 눌러서 넘어가면 이동 수단이 '렌터카'로 잘못 정해질 수 있어요.</div>
+          <div class="fixnote"><b>추가 · 언어 고르기 <span class="num" style="background:var(--add)">9</span></b> 처음 실행 맨 앞에서 English를 고르면 이후 화면·카드·알림이 모두 영어로 나와요. 폰 언어가 영어면 미리 골라져 있어요.</div></div></li>
+
+      <li class="st terminal"><span class="mk">▶</span>
+        <div class="box"><h3>시작 · 둘째 날 8:00 숙소, 비가 온다</h3><p>"Can we still go to the beach today?"</p></div></li>
+
+      <li class="st alert risk"><span class="mk">🔔</span>
+        <div class="box"><h3>날씨 대안 알림 <span class="num">4</span> <span class="kind">알림</span> <span class="rbadge">막힘 E1</span></h3>
+          <div class="shot"><span>"오늘 오후까지 비 · 협재해수욕장(야외) 일정을 바꿀까요?"</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 알림이 한국어라 무슨 내용인지 몰라 광고인 줄 알고 지워요. 가장 빠른 길(알림 → 바로 대안)을 놓쳐요.</div>
+          <div class="fixnote"><b>언어 고르기로 풀림</b> "Rain until this afternoon · Change your beach plan?"처럼 고른 언어로 와요.</div></div></li>
+
+      <li class="st scr risk"><span class="mk">1</span>
+        <div class="box"><h3>첫 화면 <span class="kind">화면</span> <span class="rbadge">막힘 E2</span></h3>
+          <div class="shot"><span>지금 무슨 일이에요? · 비가 와요 / 아이랑 쉴 곳 / 일정 짜기·바꾸기 / 버스 언제 와요</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 카드 이름을 읽을 수 없어서 아이콘(🌧️)만 보고 짐작해요. 비슷한 아이콘끼리는 어느 카드인지 알기 어려워요.</div>
+          <div class="fixnote"><b>언어 고르기로 풀림</b> "It's raining / Help me say it / Plan my day / When's my bus?" · 한국어를 고르지 않았으니 <b>'말이 안 통해요'</b> 카드가 위쪽에 나와요.</div></div></li>
+
+      <li class="st scr risk"><span class="mk">3</span>
+        <div class="box"><h3>'비가 와요' 화면 <span class="num">4</span> <span class="kind">화면</span> <span class="rbadge">막힘 E3</span></h3>
+          <div class="shot"><span>근처 실내 장소 · 아르떼뮤지엄 25분 · 넥슨컴퓨터박물관 20분 · 실내 카페 10분</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 이동 시간이 자동차 기준이면 버스로는 두세 배가 걸려요. 버스로 갈 수 있는지, 몇 번 버스인지 이 화면에서는 알 수 없어요.</div>
+          <div class="fixnote"><b>처음 실행의 이동 수단으로 풀림</b> '버스'를 골랐으면 버스 기준 시간과 노선 번호를 보여 줘요 ("Bus 202 · 45 min"). 새 메뉴가 아니라 이미 있는 설정을 이 화면에 이어 주는 거예요.</div></div></li>
+
+      <li class="st decision"><span class="mk"><span>C</span></span>
+        <div class="box"><h3>어느 실내 장소로 갈까?</h3>
+          <div class="opts"><span class="opt">넥슨컴퓨터박물관 (버스 45분)</span><span class="opt">실내 카페 (버스 15분)</span><span class="opt">장소를 눌러 자세히 보기<span class="go">→ ④</span></span></div></div></li>
+
+      <li class="st scr risk"><span class="mk">4</span>
+        <div class="box"><h3>장소 자세히 보기 <span class="kind">화면</span> <span class="rbadge">막힘 E4</span></h3>
+          <div class="shot"><span>넥슨컴퓨터박물관 · 버스 45분 · 실내</span><span>[ 오늘 일정에 넣기 ]</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 비 때문에 택시를 타기로 했는데 기사에게 목적지를 설명할 수 없어요. 영어 이름을 보여 줘도 기사가 못 알아볼 수 있어요.</div>
+          <div class="fixnote"><b>추가 · '한국어 주소 보여 주기' 버튼 <span class="num" style="background:var(--add)">9</span></b> 누르면 장소 이름과 주소를 한국어로 크게 띄워요. 첫 화면 '말이 안 통해요' → 한국어 주소 카드와 같은 화면이에요.</div></div></li>
+
+      <li class="st decision"><span class="mk"><span>D</span></span>
+        <div class="box"><h3>일정을 얼마나 바꿀까? → ⑤ 미리 보기 → 좋아요</h3><p>언어만 맞으면 김수진과 같아요. (김수진의 R3 '바꾸면 어떻게 되는지 모름'은 Emma에게도 똑같이 남아요.)</p></div></li>
+
+      <li class="st decision risk"><span class="mk"><span>F</span></span>
+        <div class="box"><h3>점심은 어디서 먹을까? <span class="rbadge">막힘 E5</span></h3>
+          <div class="opts"><span class="opt">원래 가려던 국숫집</span><span class="opt">박물관 근처 식당</span></div>
+          <div class="rnote"><b>왜 막히나:</b> 식당에 도착해도 메뉴판이 한국어뿐이라 사진만 보고 골라요. 전화 예약은 해외 번호라 할 수 없어요.</div>
+          <div class="fixnote"><b>추가 · 메뉴 번역, 한국어 한마디 카드 <span class="num" style="background:var(--add)">9</span></b> '말이 안 통해요' 카드에서 메뉴판을 찍으면 영어로 보여 주고, "이거 하나 주세요"를 화면으로 보여 줘요. 해외 번호 예약은 '예약 연결'(다음 버전)에서 다뤄야 해요.</div></div></li>
+
+      <li class="st terminal"><span class="mk">■</span>
+        <div class="box"><h3>끝 · 오늘 일정 확정</h3><p>실내 위주 일정 · 택시 기사에게 한국어 주소를 보여 주고 출발</p></div></li>
+    </ol>
+  </section>
+
+  <section class="risk-table" aria-labelledby="emma-risk-title">
+    <h3 id="emma-risk-title">Emma가 막히는 곳 6곳과 추가한 메뉴</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th scope="col">지점</th><th scope="col">어디서</th><th scope="col">무엇 때문에</th><th scope="col">추가하거나 바꾼 것</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rbadge">E0</span></td><td>처음 실행</td><td>언어를 고르는 단계가 없음</td><td><span class="addbadge">추가</span> 처음 실행 맨 앞에 <b>언어 고르기</b></td></tr>
+          <tr><td><span class="rbadge">E1</span></td><td>날씨 대안 알림</td><td>알림이 한국어라 지워 버림</td><td>언어 고르기 → 알림도 그 언어로</td></tr>
+          <tr><td><span class="rbadge">E2</span></td><td>첫 화면 카드</td><td>카드 이름을 읽을 수 없음</td><td>언어 고르기 → 카드 이름도 그 언어로, '말이 안 통해요' 카드를 위쪽에</td></tr>
+          <tr><td><span class="rbadge">E3</span></td><td>'비가 와요' 화면</td><td>이동 시간이 자동차 기준, 버스 번호 없음</td><td>처음 실행의 이동 수단에 맞춰 <b>버스 시간·노선 번호</b> 보여 주기 (설정 연결)</td></tr>
+          <tr><td><span class="rbadge">E4</span></td><td>장소 자세히 보기</td><td>택시 기사에게 목적지를 설명 못 함</td><td><span class="addbadge">추가</span> <b>'한국어 주소 보여 주기'</b> 버튼 + '말이 안 통해요' 카드의 한국어 주소 카드</td></tr>
+          <tr><td><span class="rbadge">E5</span></td><td>점심 식당</td><td>메뉴판이 한국어뿐, 해외 번호로 예약 불가</td><td><span class="addbadge">추가</span> <b>메뉴 번역·한국어 한마디 카드</b> · 예약은 다음 버전 '예약 연결'에서</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="addnote">추가한 메뉴는 모두 기능목록.md의 <span class="num">9</span> 메뉴 번역·한국어 주소 카드(지금은 '나중에')에 속해요. 김수진의 흐름에는 영향이 없고, 한국어가 아닌 언어를 고른 사람에게만 '말이 안 통해요' 카드가 보여요.</p>
+  </section>
+</main>
+</body>
+</html>
