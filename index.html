@@ -178,6 +178,10 @@
   .opt b { font-size: 17px; color: var(--sea-ink); }
   .opt small { font-size: 13px; color: var(--ink2); }
   .opt[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-soft); }
+  .opt .diff { display: block; font-size: 13px; color: var(--ink2); line-height: 1.45; }
+  .opt .diff:last-child { color: var(--ink); font-weight: 700; margin-top: 2px; }
+  .tl .stop.meal:disabled { cursor: default; opacity: 1; }
+  .tl .alt { margin-top: 6px; }
   .stickyfoot { flex: none; padding: 10px 18px 14px; background: var(--sky); border-top: 1px solid var(--line); display: grid; gap: 6px; }
 
   /* S5 버스 */
@@ -299,25 +303,39 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const $ = id => document.getElementById(id);
 
 /* ───────── 데이터 ───────── */
-let OREUMS = [];
+let OREUMS = [];   // oreums.json
+// 실내 장소와 식당은 아직 데이터가 없어 예시 값으로 둠 (실제 장소 아님)
+const PLACES = [
+  { id: 'p1', name: '실내 놀이터', area: '애월읍', stay: 90, open: '10:00~19:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '🍼 수유실'], desc: '비 오는 날 아이들이 마음껏 뛰어놀 수 있는 실내 놀이 공간이에요.' },
+  { id: 'p2', name: '실내 전시관', area: '애월읍', stay: 80, open: '9:00~18:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '👶 유아차 대여'], desc: '빛과 소리로 꾸민 전시를 걸으며 보는 곳이에요. 비를 맞지 않고 1시간 넘게 머물 수 있어요.' },
+  { id: 'p3', name: '감귤 따기 체험 (비닐하우스)', area: '한림읍', stay: 60, open: '9:00~17:00', kid: true, fac: ['🚻 화장실', '🅿 주차'], desc: '지붕이 있는 하우스 안에서 귤을 따고 맛볼 수 있어요. 겨울이 제철이에요.' },
+  { id: 'p4', name: '실내 수족관', area: '성산읍', stay: 100, open: '9:30~18:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '🍼 수유실', '👶 유아차 대여'], desc: '바다 생물을 가까이에서 볼 수 있는 큰 실내 수족관이에요.' }
+];
+const MEALS = [
+  { id: 'm1', name: '가족 돈가스 식당', area: '애월읍', open: '11:00~20:00', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '아이 메뉴가 따로 있고 자리가 넓어요.' },
+  { id: 'm2', name: '고기국수 식당', area: '한림읍', open: '10:00~19:00', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '맵지 않은 국수라 아이도 잘 먹어요.' },
+  { id: 'm3', name: '해물 뚝배기 식당', area: '구좌읍', open: '10:30~19:30', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '좌식·입식 자리가 함께 있어요.' },
+  { id: 'm4', name: '바닷가 덮밥 식당', area: '성산읍', open: '11:00~19:00', fac: ['🪑 유아 의자', '🚻 화장실'], desc: '창가 자리에서 바다가 보여요.' }
+];
 // 지도용 대략 위치 (oreums.json에 좌표가 없어 앱 쪽에서 둠)
 const POS = { '성산일출봉':[126.942,33.458], '새별오름':[126.357,33.366], '다랑쉬오름':[126.832,33.478], '용눈이오름':[126.834,33.457], '따라비오름':[126.773,33.391], '아부오름':[126.768,33.437] };
 const STAY = { name: '애월 숙소', pos: [126.33, 33.462], area: '애월읍' };
 // 차로 가는 예상 시간 (분, 예시 값)
-const FROM_STAY = { '한림읍': 25, '구좌읍': 60, '성산읍': 75, '표선면': 65 };
+const FROM_STAY = { '애월읍': 10, '한림읍': 25, '구좌읍': 60, '성산읍': 75, '표선면': 65 };
 const BETWEEN = { '구좌읍|성산읍': 20, '구좌읍|표선면': 30, '성산읍|표선면': 30, '한림읍|구좌읍': 60, '한림읍|성산읍': 80, '한림읍|표선면': 60 };
-const area = o => o ? o.location.split(' ')[1] : STAY.area;
+const get = id => OREUMS.find(o => o.id === id) || PLACES.find(p => p.id === id) || MEALS.find(m => m.id === id);
+const isOreum = x => typeof x.id === 'number';
+const area = x => !x ? STAY.area : x.area || x.location.split(' ')[1];
 function drive(a, b) {
   if (a === b) return 10;
   if (a === STAY.area) return FROM_STAY[b] || 45;
   if (b === STAY.area) return FROM_STAY[a] || 45;
   return BETWEEN[a + '|' + b] || BETWEEN[b + '|' + a] || 40;
 }
-const byId = id => OREUMS.find(o => o.id === id);
 const season = (() => { const m = new Date().getMonth() + 1; return m <= 2 || m === 12 ? '겨울' : m <= 5 ? '봄' : m <= 8 ? '여름' : '가을'; })();
-const kidOK = o => o.walkingTime.summitMinutesMax <= 20;          // 정상까지 20분 이내
-const inSeason = o => o.bestSeasons.includes(season);
-const visitMin = o => Math.max(30, o.walkingTime.summitMinutesMax * 2) + 20; // 오르내리기 + 쉬기
+const kidOK = x => isOreum(x) ? x.walkingTime.summitMinutesMax <= 20 : !!x.kid;   // 오름: 정상까지 20분 이내
+const inSeason = o => isOreum(o) && o.bestSeasons.includes(season);
+const visitMin = x => isOreum(x) ? Math.max(30, x.walkingTime.summitMinutesMax * 2) + 20 : x.stay;
 
 /* ───────── 상태 ───────── */
 const S = {
@@ -325,7 +343,7 @@ const S = {
   day: 'today', saved: new Set(), history: [], current: null,
   s3mode: 'rain', chips: new Set(['kid']), mapView: false,
   plans: null, prevPlan: null,
-  pick: null, target: null, option: null,
+  pick: null, target: null, option: null, mealIdx: null,
   s1step: 0, busAlarm: false, offline: false
 };
 const RAIN_UNTIL = 14 * 60;
@@ -333,37 +351,42 @@ const RAIN_UNTIL = 14 * 60;
 /* ───────── 시간 계산 ───────── */
 const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const ko = m => { const h = Math.floor(m / 60), mm = m % 60; return (h < 12 ? '오전 ' + h : h === 12 ? '낮 12' : '오후 ' + (h - 12)) + '시' + (mm ? ' ' + mm + '분' : ''); };
 const moveWord = () => S.move === '버스·택시' ? '🚌 버스로' : S.move === '투어' ? '🚐 투어 차로' : '🚗 차로';
 const moveMul = () => S.move === '버스·택시' ? 1.8 : 1;
 const round5 = m => Math.round(m / 5) * 5;
 
-// 일정 항목: {k:'oreum', id} | {k:'meal'} | {k:'wait', until}
+// 일정 항목: {k:'go', id} (오름 또는 실내 장소) | {k:'meal', mid?}
 function schedule(items, start = '8:40') {
   let t = toMin(start), here = STAY.area, out = [];
   for (const it of items) {
     const row = { ...it };
-    if (it.k === 'oreum') {
-      const o = byId(it.id), d = round5(drive(here, area(o)) * moveMul());
+    if (it.k === 'go') {
+      const x = get(it.id), d = round5(drive(here, area(x)) * moveMul());
+      if (it.after) t = Math.max(t, toMin(it.after) - d - (d >= 60 ? 15 : 0));   // 비 그친 뒤에 닿도록 출발을 늦춤
       row.travel = d; t += d;
       if (d >= 60) { row.rest = 15; t += 15; }
-      row.at = t; row.end = t + visitMin(o); here = area(o);
+      row.at = t; row.end = t + visitMin(x); here = area(x);
     } else if (it.k === 'meal') {
-      row.at = Math.max(t, toMin('12:00')); row.end = row.at + 60;
-    } else if (it.k === 'wait') {
-      row.at = t; row.end = Math.max(t + 20, toMin(it.until));
+      if (it.mid) { const m = get(it.mid), d = round5(drive(here, area(m)) * moveMul()); row.travel = d; t += d; here = area(m); }
+      row.at = Math.max(t, toMin('12:00')); row.end = row.at + 60; row.here = here;
     }
     t = row.end; out.push(row);
   }
+  out.homeAt = t + round5(drive(here, STAY.area) * moveMul());
   return out;
 }
-const isWet = r => S.rain && S.day === 'today' && r.k === 'oreum' && r.at < RAIN_UNTIL;
+const wetRow = r => S.rain && r.k === 'go' && isOreum(get(r.id)) && r.at < RAIN_UNTIL;
+const wetRows = items => schedule(items).filter(wetRow);
 
 function defaultPlans() {
   return {
-    today: [{ k: 'oreum', id: 1 }, { k: 'meal' }, { k: 'oreum', id: 4 }],
-    tomorrow: [{ k: 'oreum', id: 2 }, { k: 'meal' }, { k: 'oreum', id: 5 }]
+    today: [{ k: 'go', id: 1 }, { k: 'meal' }, { k: 'go', id: 4 }],
+    tomorrow: [{ k: 'go', id: 2 }, { k: 'meal' }, { k: 'go', id: 5 }]
   };
 }
+const nextStop = () => schedule(S.plans.today).find(r => r.k === 'go');
+const departOf = r => r.at - r.travel - (r.rest || 0);
 
 /* ───────── 화면 이동 ───────── */
 const TAB_OF = { s2: 's2', s3: 's2', s4: 's4', s5: 's2', saved: 'saved' };
@@ -376,15 +399,16 @@ function go(id, opts = {}) {
   $('tabs').hidden = id === 's1';
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[id] ? 'page' : 'false'));
   RENDER[id]();
-  const sc = document.querySelector('#' + id + ' .scroll'); if (sc && !opts.keepScroll) sc.scrollTop = 0;
+  const sc = document.querySelector('#' + id + ' .scroll'); if (sc) sc.scrollTop = 0;
 }
 function back() { const p = S.history.pop(); if (p) go(p, { noHistory: true }); else go('s2', { noHistory: true }); }
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === 's4') S.day = 'today', S.pick = null; go(b.dataset.tab, { reset: true }); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === 's4') { S.day = 'today'; S.pick = null; S.mealIdx = null; } go(b.dataset.tab, { reset: true }); });
+function openFind(mode) { S.s3mode = mode; if (mode !== 'meal') S.mealIdx = null; go('s3'); }
 
 /* ───────── S1 처음 실행 ───────── */
 const Q = [
-  { key: 'who', title: '누구랑 왔어요?', help: '아이랑을 고르면 아이와 오르기 쉬운 곳을 먼저 보여 줘요.',
+  { key: 'who', title: '누구랑 왔어요?', help: '아이랑을 고르면 아이와 가기 쉬운 곳을 먼저 보여 줘요.',
     opts: [['👨‍👩‍👧', '아이랑'], ['👵', '부모님이랑'], ['💑', '연인이랑'], ['🧑‍🤝‍🧑', '친구랑'], ['🎒', '혼자']] },
   { key: 'move', title: '무엇을 타고 다녀요?', help: '고른 것에 맞춰 이동 시간을 계산해요.',
     opts: [['🚗', '렌터카'], ['🚌', '버스·택시'], ['🚐', '투어']] },
@@ -421,7 +445,7 @@ function renderS1() {
   } else {
     const kid = S.who === '아이랑';
     b.innerHTML = `<div class="welcome">${ODANG}<h2>${J('좋수다!')}</h2></div>
-      ${say(`${S.who} ${S.move}로 3박 4일이네요. ${kid ? '아이랑 오르기 쉬운 오름을 먼저 보여 줄게요. ' : ''}${J('놀멍 쉬멍')} 다닐 수 있게 챙길게요.`)}
+      ${say(`${S.who} ${S.move}로 3박 4일이네요. ${kid ? '아이랑 가기 쉬운 곳을 먼저 보여 줄게요. ' : ''}${J('놀멍 쉬멍')} 다닐 수 있게 챙길게요.`)}
       <div class="s1foot"><button class="btn primary" type="button" id="s1next">홈으로 가기</button></div>`;
   }
   $('s1next').onclick = () => { if (S.s1step > Q.length) return finishS1(); S.s1step++; renderS1(); };
@@ -433,50 +457,56 @@ function finishS1() {
 }
 
 /* ───────── S2 홈 ───────── */
-function nextStop() {
-  const plan = schedule(S.plans.today);
-  return plan.find(r => r.k === 'oreum');
-}
 function renderS2() {
   const kid = S.who === '아이랑';
-  const nx = nextStop(), o = nx && byId(nx.id);
-  const outdoorWet = schedule(S.plans.today).filter(r => r.k === 'oreum' && S.rain && r.at < RAIN_UNTIL);
+  const nx = nextStop(), x = nx && get(nx.id);
+  const wet = wetRows(S.plans.today);
   const cards = [
-    { id: 'rain', ic: '🌧️', t: '비가 와요', s: '비 그친 뒤 갈 곳 찾기', hot: S.rain },
-    { id: 'kid', ic: kid ? '🧒' : '🌿', t: kid ? '아이랑 쉬운 곳' : '가볍게 오를 곳', s: '정상까지 20분 이내' },
+    { id: 'rain', ic: '🌧️', t: '비가 와요', s: '아이랑 갈 실내 장소', hot: S.rain && wet.length > 0 },
+    { id: 'kid', ic: kid ? '🧒' : '🌿', t: kid ? '아이랑 쉬운 곳' : '가볍게 오를 곳', s: '정상까지 20분 이내 오름' },
     { id: 'plan', ic: '🗓️', t: '오늘 일정 바꾸기', s: '이동 시간까지 맞춰 다시 짜기' },
     { id: 'bus', ic: '🚌', t: '버스 언제 와요', s: '다음 버스와 막차' }
   ];
   if (S.move === '버스·택시') cards.splice(1, 0, cards.splice(3, 1)[0]);
-  const msg = S.rain
-    ? `${J('아이고,')} 비가 오네요. 🌧️ 카드를 누르면 비 그친 뒤 갈 곳을 바로 찾아 줄게요.`
-    : `${J('좋수다!')} 오늘은 비 소식이 없어요. ${hm(toMin('8:40'))}에 출발하면 넉넉해요.`;
+  const msg = !S.rain ? `${J('좋수다!')} 오늘은 비 소식이 없어요. ${nx ? ko(departOf(nx)) + '에 출발하면 넉넉해요.' : ''}`
+    : wet.length ? `${J('아이고,')} 비가 오네요. 🌧️ 카드를 누르면 아이랑 갈 실내 장소를 바로 찾아 줄게요.`
+    : `${J('좋수다!')} 비 오는 동안은 실내에 있도록 일정을 짜 뒀어요.`;
   const recs = [...OREUMS].sort((a, b) => (inSeason(b) - inSeason(a)) || ((kid ? kidOK(b) - kidOK(a) : 0)) || a.walkingTime.summitMinutesMax - b.walkingTime.summitMinutesMax);
   $('s2body').innerHTML = `
     <div class="hello"><div><small>2일째 · 12월 17일 (목)</small><h1>지금 무슨 일이에요?</h1></div></div>
-    ${o ? `<button class="band next" type="button" id="bandNext"><div><small>다음 일정</small><b>${esc(o.name)} · ${hm(nx.at - nx.travel - (nx.rest || 0))} 출발</b><small>${moveWord()} 약 ${nx.travel}분</small></div><span class="go">›</span></button>` : ''}
-    ${S.rain ? `<button class="band rain" type="button" id="bandRain">☔ 오후 2시까지 비 · 야외 일정 ${outdoorWet.length}곳<span class="go">대안 보기 ›</span></button>` : ''}
+    ${x ? `<button class="band next" type="button" id="bandNext"><div><small>다음 일정</small><b>${esc(x.name)} · ${hm(departOf(nx))} 출발</b><small>${moveWord()} 약 ${nx.travel}분</small></div><span class="go">›</span></button>` : ''}
+    ${S.rain ? (wet.length
+      ? `<button class="band rain" type="button" id="bandRain">☔ 오후 2시까지 비 · 야외 일정 ${wet.length}곳<span class="go">대안 보기 ›</span></button>`
+      : `<div class="band rain" style="background:var(--ok-soft);color:var(--ok)">☔ 오후 2시까지 비 · 비에 걸리는 일정은 없어요</div>`) : ''}
     ${say(msg)}
     <div class="cards">${cards.map(c => `<button class="scard ${c.hot ? 'hot' : ''}" type="button" data-card="${c.id}">${c.hot ? '<span class="dot">비 예보</span>' : ''}<span class="ic">${c.ic}</span><b>${c.t}</b><small>${c.s}</small></button>`).join('')}</div>
     <p class="sec">${season} 제철 오름 <small>oreums.json 6곳 중</small></p>
-    <div class="hscroll">${recs.map(r => `<button class="mini" type="button" data-oreum="${r.id}"><b>${esc(r.name)}</b><small>${esc(r.location)}</small>
+    <div class="hscroll">${recs.map(r => `<button class="mini" type="button" data-id="${r.id}"><b>${esc(r.name)}</b><small>${esc(r.location)}</small>
       <div class="tags">${inSeason(r) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}${kidOK(r) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}<span class="tag">⛰ 정상까지 ${r.walkingTime.summitMinutesMin}~${r.walkingTime.summitMinutesMax}분</span></div></button>`).join('')}</div>`;
   const bn = $('bandNext'); if (bn) bn.onclick = () => { S.day = 'today'; S.pick = null; go('s4'); };
-  const br = $('bandRain'); if (br) br.onclick = () => { S.s3mode = 'rain'; go('s3'); };
+  const br = $('bandRain'); if (br) br.onclick = () => openFind('rain');
   document.querySelectorAll('#s2body [data-card]').forEach(c => c.onclick = () => {
     const k = c.dataset.card;
-    if (k === 'rain') { S.s3mode = 'rain'; go('s3'); }
-    else if (k === 'kid') { S.s3mode = 'kid'; go('s3'); }
+    if (k === 'rain') openFind('rain');
+    else if (k === 'kid') openFind('kid');
     else if (k === 'plan') { S.day = 'today'; S.pick = null; go('s4'); }
     else go('s5');
   });
-  document.querySelectorAll('#s2body [data-oreum]').forEach(c => c.onclick = () => openSheet(+c.dataset.oreum));
+  bindOpen('#s2body');
+}
+function bindOpen(root) {
+  document.querySelectorAll(root + ' [data-id]').forEach(c => {
+    const open = () => { const v = c.dataset.id; openSheet(/^\d+$/.test(v) ? +v : v); };
+    c.onclick = open;
+    if (c.tagName !== 'BUTTON') c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  });
 }
 
 /* ───────── S3 장소 찾기 ───────── */
 const CHIPS = [['kid', '✓ 아이 OK'], ['season', `🍊 ${season} 제철`], ['short', '⏱ 왕복 1시간 이내'], ['near', '📍 가까운 순']];
-function filtered() {
-  let list = [...OREUMS];
+const inToday = id => S.plans.today.some(i => i.id === id);
+function filteredOreums(excludePlanned) {
+  let list = OREUMS.filter(o => !(excludePlanned && inToday(o.id)));
   if (S.chips.has('kid')) list = list.filter(kidOK);
   if (S.chips.has('season')) list = list.filter(inSeason);
   if (S.chips.has('short')) list = list.filter(o => o.walkingTime.summitMinutesMax * 2 <= 60);
@@ -484,44 +514,64 @@ function filtered() {
   else list.sort((a, b) => a.walkingTime.summitMinutesMax - b.walkingTime.summitMinutesMax);
   return list;
 }
+const chipsHTML = () => `<div class="chips" role="group" aria-label="오름 걸러 보기">${CHIPS.map(([k, t]) => `<button class="chip" type="button" data-chip="${k}" aria-pressed="${S.chips.has(k)}">${t}</button>`).join('')}</div>`;
+const toggleHTML = () => `<div class="toggle" role="group" aria-label="보기 방식"><button type="button" data-view="list" aria-pressed="${!S.mapView}">목록으로 보기</button><button type="button" data-view="map" aria-pressed="${S.mapView}">지도로 보기</button></div>`;
+
 function renderS3() {
-  const rain = S.s3mode === 'rain' && S.rain, kid = S.who === '아이랑';
-  $('s3title').textContent = S.s3mode === 'rain' ? '비 오는 날, 여기 어때요?' : kid ? '아이랑 쉬운 곳, 짧은 데부터' : '가볍게 오를 곳';
-  const wet = schedule(S.plans.today).filter(r => r.k === 'oreum' && S.rain && r.at < RAIN_UNTIL);
-  const list = filtered();
-  let top = '';
-  if (S.s3mode === 'rain') {
-    top = S.rain
-      ? `<div class="affected"><b>오늘 야외 일정 ${wet.length}곳이 비에 걸려요</b>${wet.map(r => `${hm(r.at)} ${esc(byId(r.id).name)}`).join(' · ') || '비에 걸리는 일정은 없어요'}</div>
-         ${say(`${J('아이고,')} 오후 2시까지 비가 와요. 오름은 모두 야외라, 비 그친 뒤 짧게 오를 곳을 골라 뒀어요. 비 온 뒤 흙길은 미끄러우니 편한 신발을 신어요.`)}`
-      : say(`${J('좋수다!')} 오늘은 비 소식이 없어요. 바로 오를 수 있는 오름을 보여 줄게요.`);
+  const kid = S.who === '아이랑', mode = S.s3mode;
+  let html = '';
+  if (mode === 'rain') {
+    $('s3title').textContent = '비 오는 날, 여기 어때요?';
+    const wet = wetRows(S.plans.today);
+    const indoor = [...PLACES].sort((a, b) => drive(STAY.area, area(a)) - drive(STAY.area, area(b)));
+    html = (S.rain
+      ? `<div class="affected"><b>☔ 오후 2시까지 비 · 비에 걸리는 일정 ${wet.length}곳</b>${wet.map(r => `${hm(r.at)} ${esc(get(r.id).name)}`).join(' · ') || '없어요'}</div>
+         ${say(`${J('아이고,')} 비가 오네요. 아이랑 지금 갈 수 있는 실내 장소를 가까운 순서로 찾아 뒀어요.`)}`
+      : say(`${J('좋수다!')} 오늘은 비 소식이 없어요. 그래도 실내 장소가 궁금하면 둘러봐요.`))
+      + `<p class="sec">🏛️ 지금 갈 수 있는 실내 <small>예시 장소</small></p>${placeList(indoor)}
+         <p class="sec">⛰️ 비 그친 오후 2시 이후, 오름 <small>oreums.json · 오늘 일정에 없는 곳</small></p>
+         ${chipsHTML()}${oreumList(filteredOreums(true), true)}`;
+  } else if (mode === 'meal') {
+    const rows = schedule(S.plans[S.day]), meal = rows[S.mealIdx];
+    const near = meal ? meal.here : STAY.area;
+    $('s3title').textContent = '점심, 아이랑 먹기 편한 곳';
+    const list = [...MEALS].sort((a, b) => drive(near, area(a)) - drive(near, area(b)));
+    html = say(`${meal ? ko(meal.at) : '점심'} 무렵 ${near} 근처에 있어요. 유아 의자와 화장실이 있는 식당을 가까운 순서로 골라 뒀어요.`)
+      + `<p class="sec">🍚 ${esc(near)} 근처 식당 <small>예시 식당</small></p>${placeList(list, near)}`;
   } else {
-    top = say(kid ? `정상까지 20분 안에 닿는 오름을 먼저 골라 뒀어요. 아이 걸음에 맞춰 천천히 올라요.` : `정상까지 금방 닿는 오름부터 보여 줄게요.`);
+    $('s3title').textContent = kid ? '아이랑 쉬운 곳, 짧은 데부터' : '가볍게 오를 곳';
+    html = say(kid ? `정상까지 20분 안에 닿는 오름을 먼저 골라 뒀어요. 아이 걸음에 맞춰 천천히 올라요.` : `정상까지 금방 닿는 오름부터 보여 줄게요.`)
+      + toggleHTML() + chipsHTML() + (S.mapView ? mapHTML(filteredOreums(false)) : oreumList(filteredOreums(false), false));
   }
-  $('s3body').innerHTML = `${top}
-    <div class="toggle" role="group" aria-label="보기 방식"><button type="button" data-view="list" aria-pressed="${!S.mapView}">목록으로 보기</button><button type="button" data-view="map" aria-pressed="${S.mapView}">지도로 보기</button></div>
-    <div class="chips" role="group" aria-label="걸러 보기">${CHIPS.map(([k, t]) => `<button class="chip" type="button" data-chip="${k}" aria-pressed="${S.chips.has(k)}">${t}</button>`).join('')}</div>
-    ${S.mapView ? mapHTML(list) : listHTML(list, rain)}
-    <p class="note">🏛️ 실내 장소(전시관·카페)는 다음 버전에서 채워요. 지금은 oreums.json의 오름 ${OREUMS.length}곳만 보여 줘요. 차 이동 시간은 ${STAY.name} 기준 예상값이에요.</p>`;
+  $('s3body').innerHTML = html + `<p class="note">오름 정보는 oreums.json, 실내 장소·식당과 차 이동 시간(${STAY.name} 기준)은 예시 값이에요.</p>`;
   document.querySelectorAll('#s3body [data-chip]').forEach(c => c.onclick = () => { const k = c.dataset.chip; S.chips.has(k) ? S.chips.delete(k) : S.chips.add(k); renderS3(); });
   document.querySelectorAll('#s3body [data-view]').forEach(c => c.onclick = () => { S.mapView = c.dataset.view === 'map'; renderS3(); });
-  document.querySelectorAll('#s3body [data-oreum]').forEach(c => { c.onclick = () => openSheet(+c.dataset.oreum); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(+c.dataset.oreum); } }; });
+  bindOpen('#s3body');
 }
-function listHTML(list, rain) {
+function placeList(list, from = STAY.area) {
+  return `<div class="list">${list.map(p => {
+    const d = round5(drive(from, area(p)) * moveMul());
+    return `<button class="place" type="button" data-id="${p.id}">
+      <div class="top"><h3>${esc(p.name)}</h3><span class="walk">${moveWord().slice(3)} ${d}분</span></div>
+      <div class="meta">${esc(p.area)} · ${p.fac.some(f => f.includes('유아 의자')) ? '식당' : '실내'} · ${p.open}</div>
+      <div class="tags">${p.kid ? '<span class="tag ok">✓ 아이 OK</span>' : ''}<span class="tag ok">✓ 오늘 영업</span>${p.fac.map(f => `<span class="tag">${f}</span>`).join('')}</div>
+    </button>`; }).join('')}</div>`;
+}
+function oreumList(list, after2) {
   if (!list.length) return `<div class="empty">조건에 맞는 오름이 없어요.<br>위의 걸러 보기를 하나 꺼 보세요.</div>`;
   return `<div class="list">${list.map(o => {
     const d = round5(drive(STAY.area, area(o)) * moveMul());
-    return `<button class="place" type="button" data-oreum="${o.id}">
+    return `<button class="place" type="button" data-id="${o.id}">
       <div class="top"><h3>${esc(o.name)}</h3><span class="walk">${moveWord().slice(3)} ${d}분</span></div>
       <div class="meta">${esc(o.location)} · 야외 · 높이 ${o.elevationM}m · 정상까지 ${o.walkingTime.summitMinutesMin}~${o.walkingTime.summitMinutesMax}분</div>
-      <div class="tags">${kidOK(o) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${inSeason(o) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}${rain ? '<span class="tag">⛅ 오후 2시 이후</span>' : ''}${o.tips.length ? '<span class="tag">📝 주의할 점 있음</span>' : ''}</div>
+      <div class="tags">${kidOK(o) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${inSeason(o) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}${after2 && S.rain ? '<span class="tag">⛅ 오후 2시 이후</span>' : ''}${inToday(o.id) ? '<span class="tag">🗓️ 오늘 일정에 있어요</span>' : ''}${o.tips.length ? '<span class="tag">📝 주의할 점 있음</span>' : ''}</div>
     </button>`; }).join('')}</div>`;
 }
 function mapHTML(list) {
   const W = 340, H = 190, x = lon => 14 + (lon - 126.15) / (126.98 - 126.15) * (W - 28), y = lat => 16 + (33.56 - lat) / (33.56 - 33.2) * (H - 32);
   const ids = new Set(list.map(o => o.id));
   const pins = OREUMS.map(o => { const [lo, la] = POS[o.name], on = ids.has(o.id);
-    return `<g class="pin" tabindex="0" role="button" aria-label="${esc(o.name)}" data-oreum="${o.id}" opacity="${on ? 1 : .35}"><circle cx="${x(lo)}" cy="${y(la)}" r="9" fill="${on ? '#F47230' : '#8FA3B8'}" stroke="#fff" stroke-width="2"/><text x="${x(lo)}" y="${y(la) - 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#1F1F1F">${esc(o.name.replace('오름', ''))}</text></g>`; }).join('');
+    return `<g class="pin" tabindex="0" role="button" aria-label="${esc(o.name)}" data-id="${o.id}" opacity="${on ? 1 : .35}"><circle cx="${x(lo)}" cy="${y(la)}" r="9" fill="${on ? '#F47230' : '#8FA3B8'}" stroke="#fff" stroke-width="2"/><text x="${x(lo)}" y="${y(la) - 13}" font-size="11" font-weight="700" text-anchor="middle" fill="#1F1F1F">${esc(o.name.replace('오름', ''))}</text></g>`; }).join('');
   return `<div class="map"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="오름 대략 위치 지도">
     <ellipse cx="${W / 2}" cy="${H / 2 + 4}" rx="${W / 2 - 10}" ry="${H / 2 - 22}" fill="#F3F7EE" stroke="#B9CDAA" stroke-width="2"/>
     <circle cx="${x(126.53)}" cy="${y(33.36)}" r="7" fill="#C9D9B8"/><text x="${x(126.53)}" y="${y(33.36) + 18}" font-size="10" text-anchor="middle" fill="#595959">한라산</text>
@@ -532,114 +582,149 @@ function mapHTML(list) {
 /* ───────── 장소 시트 ───────── */
 let lastFocus = null;
 function openSheet(id) {
-  const o = byId(id); lastFocus = document.activeElement;
-  const d = round5(drive(STAY.area, area(o)) * moveMul());
-  const inToday = S.plans.today.some(i => i.id === id);
+  const x = get(id); lastFocus = document.activeElement;
+  const oreum = isOreum(x), meal = MEALS.includes(x);
+  const from = meal && S.mealIdx != null ? (schedule(S.plans[S.day])[S.mealIdx] || {}).here || STAY.area : STAY.area;
+  const d = round5(drive(from, area(x)) * moveMul());
+  const already = !meal && inToday(id);
+  const facts = oreum
+    ? `<div><small>높이</small><b>${x.elevationM}m</b></div><div><small>정상까지</small><b>${x.walkingTime.summitMinutesMin}~${x.walkingTime.summitMinutesMax}분</b></div><div><small>올라온 높이</small><b>${x.heightFromBaseM == null ? '—' : x.heightFromBaseM + 'm'}</b></div>`
+    : `<div><small>${moveWord().slice(3)}</small><b>${d}분</b></div><div><small>영업</small><b>${x.open}</b></div><div><small>${meal ? '식사' : '머무는 시간'}</small><b>${meal ? '1시간' : '약 ' + x.stay + '분'}</b></div>`;
+  const mainBtn = meal ? '🍊 점심으로 정하기' : already ? '오늘 일정에 이미 있어요' : '🍊 오늘 일정에 넣기';
   $('sheet').innerHTML = `<div class="grab"></div><div class="body">
-    <h2 id="sheetTitle">${esc(o.name)}</h2>
-    <div class="meta" style="color:var(--ink2);font-size:14px">${esc(o.location)} · ${STAY.name}에서 ${moveWord().slice(3)} 약 ${d}분 (예상)</div>
-    <div class="tags" style="margin-top:8px">${kidOK(o) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${inSeason(o) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}<span class="tag">🌲 야외</span><span class="tag">제철: ${o.bestSeasons.join('·')}</span></div>
-    <div class="facts"><div><small>높이</small><b>${o.elevationM}m</b></div><div><small>정상까지</small><b>${o.walkingTime.summitMinutesMin}~${o.walkingTime.summitMinutesMax}분</b></div><div><small>올라온 높이</small><b>${o.heightFromBaseM == null ? '—' : o.heightFromBaseM + 'm'}</b></div></div>
-    ${S.rain ? say(`오늘은 오후 2시까지 비가 와요. 비 그친 뒤에 오르면 좋아요. 흙길이 미끄러우니 천천히 걸어요.`) : ''}
-    <div class="story"><b>설문대할망 이야기 (oreums.json)</b>${o.description.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(o.story)}</p><p>${esc(o.walkingTime.note)} ${esc(o.seasonNote)}</p></div>
-    ${o.tips.length ? `<p class="sec" style="margin-top:8px">할망의 당부</p><ul>${o.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    <h2 id="sheetTitle">${esc(x.name)}</h2>
+    <div class="meta" style="color:var(--ink2);font-size:14px">${esc(oreum ? x.location : x.area)} · ${meal ? '지금 있는 곳' : STAY.name}에서 ${moveWord().slice(3)} 약 ${d}분 (예상)</div>
+    <div class="tags" style="margin-top:8px">${kidOK(x) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${oreum ? (inSeason(x) ? `<span class="tag warn">🍊 ${season} 제철</span>` : '') + `<span class="tag">🌲 야외</span><span class="tag">제철: ${x.bestSeasons.join('·')}</span>` : '<span class="tag ok">✓ 오늘 영업</span>' + x.fac.map(f => `<span class="tag">${f}</span>`).join('')}</div>
+    <div class="facts">${facts}</div>
+    ${oreum && S.rain ? say(`오늘은 오후 2시까지 비가 와요. 비 그친 뒤에 오르면 좋아요. 흙길이 미끄러우니 천천히 걸어요.`) : ''}
+    ${oreum ? `<div class="story"><b>설문대할망 이야기 (oreums.json)</b>${x.description.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(x.story)}</p><p>${esc(x.walkingTime.note)} ${esc(x.seasonNote)}</p></div>
+      ${x.tips.length ? `<p class="sec" style="margin-top:8px">할망의 당부</p><ul>${x.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`
+      : `<p style="font-size:15px">${esc(x.desc)}</p><p class="note">예시 ${meal ? '식당' : '장소'}예요. 실제 앱에서는 장소 정보로 채워요.</p>`}
   </div>
   <div class="foot">
-    <button class="btn accent" type="button" id="addToday" ${inToday ? 'disabled' : ''}>${inToday ? '오늘 일정에 이미 있어요' : '🍊 오늘 일정에 넣기'}</button>
-    <div class="row"><button class="btn line" type="button" id="saveIt">${S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'}</button><button class="btn line" type="button" id="closeSheet">다른 장소 보기</button></div>
+    <button class="btn accent" type="button" id="mainAct" ${already ? 'disabled' : ''}>${mainBtn}</button>
+    <div class="row"><button class="btn line" type="button" id="saveIt">${S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'}</button><button class="btn line" type="button" id="closeSheet">다른 곳 보기</button></div>
   </div>`;
   $('scrim').classList.add('on'); $('sheet').classList.add('on');
   $('closeSheet').onclick = closeSheet;
-  $('saveIt').onclick = () => { S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); $('saveIt').textContent = S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'; toast(S.saved.has(id) ? `${o.name}을(를) 저장했어요.` : '저장을 뺐어요.'); if (S.current === 'saved') renderSaved(); };
-  $('addToday').onclick = () => {
-    if (inToday) return;
-    S.pick = id; S.day = 'today';
-    const wet = schedule(S.plans.today).find(r => r.k === 'oreum' && S.rain && r.at < RAIN_UNTIL);
-    S.target = wet ? wet.id : null; S.option = null;
+  $('saveIt').onclick = () => { S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); $('saveIt').textContent = S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'; toast(S.saved.has(id) ? `${x.name}을(를) 저장했어요.` : '저장을 뺐어요.'); if (S.current === 'saved') renderSaved(); };
+  $('mainAct').onclick = () => {
+    if (already) return;
+    if (meal) return setMeal(id);
+    S.pick = id; S.day = 'today'; S.option = null;
+    const w = wetRows(S.plans.today)[0];
+    S.target = w ? w.id : null;
     go('s4');
   };
-  setTimeout(() => { if ($('sheet').classList.contains('on')) $('addToday').focus({ preventScroll: true }); }, 50);
+  setTimeout(() => { if ($('sheet').classList.contains('on')) $('mainAct').focus({ preventScroll: true }); }, 50);
 }
 function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true }); lastFocus = null; $('phone').scrollTop = 0; }
 $('scrim').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('on')) closeSheet(); });
 
-/* ───────── S4 일정 ───────── */
-function buildOption(kind) {
-  const base = S.plans.today, X = S.pick, R = S.rain;
-  if (kind === 'one') {
-    if (S.target) {
-      // 비 오는 날: 오전은 쉬고, 점심을 먼저 먹은 뒤 고른 오름으로 (나머지 오름은 그 뒤에)
-      if (R) return [{ k: 'wait', until: '11:30' }, { k: 'meal' }, { k: 'oreum', id: X, isNew: 1 }, ...base.filter(i => i.k === 'oreum' && i.id !== S.target)];
-      return base.map(it => it.k === 'oreum' && it.id === S.target ? { k: 'oreum', id: X, isNew: 1 } : it);
-    }
-    return [...base, { k: 'oreum', id: X, isNew: 1 }];
-  }
-  // 남은 일정 다시 짜기: 고른 오름 + 그 근처에서 아직 일정에 없는 오름 하나 (제철 먼저, 짧은 길 먼저)
-  const inPlan = new Set(base.filter(i => i.k === 'oreum').map(i => i.id));
-  const near = OREUMS.filter(o => o.id !== X && !inPlan.has(o.id) && drive(area(o), area(byId(X))) <= 20)
-                     .sort((a, b) => (inSeason(b) - inSeason(a)) || a.walkingTime.summitMinutesMax - b.walkingTime.summitMinutesMax)[0];
-  const plan = R ? [{ k: 'wait', until: '11:30' }, { k: 'meal' }, { k: 'oreum', id: X, isNew: 1 }] : [{ k: 'oreum', id: X, isNew: 1 }, { k: 'meal' }];
-  if (near) plan.push({ k: 'oreum', id: near.id, isNew: 1 });
-  return plan;
+/* 점심으로 정하기 */
+function setMeal(mid) {
+  const day = S.day, idx = S.mealIdx;
+  if (idx == null || !S.plans[day][idx]) return;
+  const before = S.plans[day].map(i => ({ ...i }));
+  S.plans[day][idx] = { k: 'meal', mid };
+  S.mealIdx = null;
+  const r = schedule(S.plans[day])[idx];
+  S.history = []; go('s4', { noHistory: true });
+  toast(`좋수다! ${ko(r.at)} 점심은 ${get(mid).name}이에요.`, '되돌리기', () => { S.plans[day] = before; RENDER[S.current](); });
 }
-const brief = items => schedule(items).map(r => r.k === 'oreum' ? `${hm(r.at)} ${byId(r.id).name}` : r.k === 'meal' ? `${hm(r.at)} 점심` : `숙소에서 쉬기`).join(' → ');
+
+/* ───────── S4 일정 ───────── */
+// 바꾸기 선택지 두 개를 만든다
+function buildOptions() {
+  const base = S.plans.today, P = get(S.pick), T = S.target && get(S.target), R = S.rain;
+  const later = R ? { after: '14:00' } : {};   // 비 오는 날 오름은 오후 2시 이후
+  const pItem = { k: 'go', id: S.pick, isNew: 1, ...(isOreum(P) ? later : {}) };
+  const keep = base.filter(i => !(i.k === 'go' && i.id === S.target));
+  let A, B, aTitle, bTitle;
+  if (!isOreum(P)) {
+    // 실내 장소를 골랐을 때
+    aTitle = T ? `${T.name} 자리에만 넣기` : '일정 맨 앞에 넣기';
+    A = T ? base.map(i => i.k === 'go' && i.id === S.target ? pItem : i) : [pItem, ...base];
+    // 다시 짜기: 실내 → 점심 → 숙소에서 가까운 오름 하나 (비 그친 뒤, 일찍 돌아오기)
+    const rest = OREUMS.filter(o => !base.some(i => i.id === o.id))
+      .sort((a, b) => (drive(STAY.area, area(a)) + a.walkingTime.summitMinutesMax) - (drive(STAY.area, area(b)) + b.walkingTime.summitMinutesMax))[0];
+    // 실내 두 곳 → 점심 → 비 그친 뒤 가까운 오름
+    const second = PLACES.filter(p => p.id !== S.pick).sort((a, b) => drive(area(P), area(a)) - drive(area(P), area(b)))[0];
+    bTitle = R ? '오전은 실내 두 곳, 비 그치면 가까운 오름' : '숙소 가까이에서 다시 짜기';
+    B = [pItem, ...(R ? [{ k: 'go', id: second.id, isNew: 1 }] : []), { k: 'meal' }, ...(rest ? [{ k: 'go', id: rest.id, isNew: 1, ...later }] : [])];
+  } else {
+    // 오름을 골랐을 때: 비가 오면 오후로
+    aTitle = T ? `${T.name} 빼고, 이 오름은 오후에` : '일정 끝에 넣기';
+    A = T ? (() => { const out = []; keep.forEach(i => { out.push(i); if (i.k === 'meal') out.push(pItem); }); return out.some(i => i.isNew) ? out : [...out, pItem]; })() : [...base, pItem];
+    const indoor = [...PLACES].sort((a, b) => drive(STAY.area, area(a)) - drive(STAY.area, area(b)))[0];
+    bTitle = R ? '오전은 실내, 오후에 이 오름' : '이 오름 중심으로 다시 짜기';
+    B = R ? [{ k: 'go', id: indoor.id, isNew: 1 }, { k: 'meal' }, pItem] : [pItem, { k: 'meal' }];
+  }
+  return [{ key: 'one', title: aTitle, plan: A }, { key: 'all', title: bTitle, plan: B }];
+}
+// 원래 일정과 비교해 바뀌는 것만 짧게
+function diffText(plan) {
+  const oldIds = S.plans.today.filter(i => i.k === 'go').map(i => i.id), newIds = plan.filter(i => i.k === 'go').map(i => i.id);
+  const out = oldIds.filter(id => !newIds.includes(id)).map(id => get(id).name);
+  const inn = newIds.filter(id => !oldIds.includes(id)).map(id => get(id).name);
+  const same = newIds.filter(id => oldIds.includes(id)).map(id => get(id).name);
+  const rows = schedule(plan), wet = rows.filter(wetRow).length;
+  return `<span class="diff">빠짐: ${out.join(', ') || '없음'}</span><span class="diff">들어감: ${inn.join(', ')}</span>${same.length ? `<span class="diff">그대로: ${same.join(', ')}</span>` : ''}
+    <span class="diff">${S.rain ? (wet ? `☔ 비 맞는 일정 ${wet}곳` : '☔ 비 맞는 일정 없음') + ' · ' : ''}숙소 도착 약 ${hm(rows.homeAt)}</span>`;
+}
 
 function timelineHTML(items, interactive) {
   const rows = schedule(items);
   return `<ol class="tl">${rows.map((r, i) => {
-    let move = '';
-    if (r.k === 'oreum') move = `<div class="move">${moveWord()} 약 ${r.travel}분</div>${r.rest ? `<div class="move rest">☕ 오래 탔으니 ${r.rest}분 쉬어 가요</div>` : ''}`;
+    const move = r.travel ? `<div class="move">${moveWord()} 약 ${r.travel}분</div>${r.rest ? `<div class="move rest">☕ 오래 탔으니 ${r.rest}분 쉬어 가요</div>` : ''}` : '';
     let box;
-    if (r.k === 'oreum') {
-      const o = byId(r.id), wet = isWet(r);
-      box = `<button class="stop ${r.isNew ? 'new' : ''}" type="button" data-oreum="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.location)} · 야외 · 머무는 시간 약 ${visitMin(o)}분</small>
-        ${wet && interactive ? `<div class="alt"><span>☔ 이 시간에 비가 와요</span><button type="button" data-alt>비 그친 뒤 갈 곳 보기</button></div>` : ''}</button>`;
-    } else if (r.k === 'meal') {
-      box = `<button class="stop meal" type="button" data-meal><b>🍚 점심</b><small>${interactive ? '근처 식당 찾기 → (다음 버전)' : '1시간'}</small></button>`;
+    if (r.k === 'go') {
+      const x = get(r.id), wet = wetRow(r), oreum = isOreum(x);
+      box = `<button class="stop ${r.isNew ? 'new' : ''}" type="button" data-id="${x.id}"><b>${oreum ? '' : '🏛️ '}${esc(x.name)}</b><small>${esc(oreum ? x.location : x.area)} · ${oreum ? '야외' : '실내'} · 머무는 시간 약 ${visitMin(x)}분</small></button>
+        ${wet && interactive ? `<div class="alt"><span>☔ 이 시간에 비가 와요</span><button type="button" data-alt>실내 장소 보기</button></div>` : ''}`;
     } else {
-      box = `<div class="stop wait"><b>🏠 숙소 근처에서 쉬기</b><small>${r.until === '14:00' ? '비가 그치길 기다려요 (오후 2시까지)' : '비 오는 오전은 쉬엄쉬엄'}</small></div>`;
+      const m = r.mid && get(r.mid);
+      box = `<button class="stop meal" type="button" data-meal="${i}" ${interactive ? '' : 'disabled'}><b>🍚 점심${m ? ' · ' + esc(m.name) : ''}</b><small>${m ? m.fac.join(' · ') : interactive ? '눌러서 근처 식당 찾기 ›' : '1시간'}</small></button>`;
     }
     return `${move ? `<li aria-hidden="true">${move}</li>` : ''}<li><span class="t">${hm(r.at)}</span>${box}</li>`;
-  }).join('')}</ol>`;
+  }).join('')}<li><span class="t">${hm(rows.homeAt)}</span><div class="stop wait"><b>🏠 숙소 도착</b></div></li></ol>`;
 }
 
 function renderS4() {
   const body = $('s4body'), foot = $('s4foot');
   foot.hidden = true; foot.innerHTML = '';
-  // 1) 고른 장소를 넣는 중: 바꾸는 방법 고르기 → 미리 보기
   if (S.pick && S.day === 'today') {
-    const X = byId(S.pick), T = S.target && byId(S.target);
+    const P = get(S.pick), opts = buildOptions();
     $('s4title').textContent = '이렇게 바꿔 볼까요?';
-    const A = buildOption('one'), B = buildOption('all');
-    const aTitle = T ? `${T.name}만 바꾸기` : '일정 끝에 더하기';
-    body.innerHTML = `${say(`바꾸기 전에 어떻게 달라지는지 먼저 보여 줄게요. 마음에 안 들면 언제든 원래대로 돌릴 수 있어요.`)}
-      <button class="opt" type="button" data-opt="one" aria-pressed="${S.option === 'one'}"><b>${esc(aTitle)}</b><small>${esc(brief(A))}</small></button>
-      <button class="opt" type="button" data-opt="all" aria-pressed="${S.option === 'all'}"><b>오늘 남은 일정 다시 짜기</b><small>${esc(brief(B))}</small></button>
-      ${S.option ? `<p class="sec">미리 보기 <small>8:40 ${STAY.name} 출발 · 🍊 바뀐 곳</small></p>${timelineHTML(S.option === 'one' ? A : B, false)}` : `<p class="note">고른 곳: ${esc(X.name)} · 버튼을 누르면 아래에 바뀐 일정이 나와요.</p>`}`;
+    const cur = opts.find(o => o.key === S.option);
+    body.innerHTML = `${say(`${esc(P.name)}을(를) 넣는 방법이 두 가지예요. 눌러 보면 바뀐 일정을 먼저 보여 줄게요. 정한 뒤에도 되돌릴 수 있어요.`)}
+      ${opts.map(o => `<button class="opt" type="button" data-opt="${o.key}" aria-pressed="${S.option === o.key}"><b>${esc(o.title)}</b>${diffText(o.plan)}</button>`).join('')}
+      ${cur ? `<p class="sec">미리 보기 <small>8:40 ${STAY.name} 출발 · 🍊 새로 들어간 곳</small></p>${timelineHTML(cur.plan, false)}` : ''}`;
     body.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { S.option = b.dataset.opt; renderS4(); });
-    if (S.option) {
+    if (cur) {
       foot.hidden = false;
       foot.innerHTML = `<div class="row"><button class="btn line" type="button" id="again">다시 고를래요</button><button class="btn primary" type="button" id="ok">이대로 할게요</button></div>`;
       $('again').onclick = () => { S.pick = null; S.option = null; back(); };
       $('ok').onclick = () => {
         S.prevPlan = S.plans.today.map(i => ({ ...i }));
-        S.plans.today = (S.option === 'one' ? A : B).map(({ isNew, ...i }) => i);
+        S.plans.today = cur.plan.map(({ isNew, ...i }) => i);
         S.pick = null; S.option = null;
-        const nx = nextStop(), dep = nx.at - nx.travel - (nx.rest || 0);
+        const nx = nextStop();
         go('s2', { reset: true });
-        const h = Math.floor(dep / 60), mm = dep % 60;
-        const say12 = (h < 12 ? '오전 ' + h : h === 12 ? '낮 12' : '오후 ' + (h - 12)) + '시' + (mm ? ' ' + mm + '분' : '');
-        toast(`좋수다! ${say12}에 출발하면 돼요.`, '되돌리기', undo);
+        toast(`좋수다! ${ko(departOf(nx))}에 출발하면 돼요.`, '되돌리기', undo);
       };
     }
     return;
   }
-  // 2) 보통 일정 화면
   $('s4title').textContent = S.day === 'today' ? '오늘 일정' : '내일 일정';
   const items = S.plans[S.day];
+  const wet = S.day === 'today' ? wetRows(items).length : 0;
+  const msg = wet ? `${J('아이고,')} 비에 걸리는 일정이 ${wet}곳 있어요. 주황 칸의 '실내 장소 보기'를 눌러 바꿔요.`
+    : S.day === 'today' && S.rain ? `${J('좋수다!')} 비 오는 동안은 실내에 있도록 짜 뒀어요. 점심 칸을 누르면 근처 식당을 찾아 줄게요.`
+    : `${J('좋수다!')} 차를 1시간 넘게 타는 구간 다음에는 쉬는 시간을 넣었어요.`;
   body.innerHTML = `<div class="daytabs" role="group" aria-label="날짜"><button type="button" data-day="today" aria-pressed="${S.day === 'today'}">오늘 · 2일째</button><button type="button" data-day="tomorrow" aria-pressed="${S.day === 'tomorrow'}">내일 · 3일째</button></div>
-    ${say(S.day === 'today' && S.rain ? `${J('아이고,')} 오전 일정이 비에 걸려요. 주황 칸을 눌러 비 그친 뒤 갈 곳을 찾아봐요.` : `${J('좋수다!')} 차를 1시간 넘게 타는 구간 다음에는 쉬는 시간을 넣었어요.`)}
+    ${say(msg)}
     <p class="sec">8:40 ${STAY.name} 출발</p>
     ${timelineHTML(items, true)}
     <div style="margin-top:14px;display:grid;gap:6px">
@@ -648,10 +733,10 @@ function renderS4() {
     </div>
     <p class="note">이동 시간은 ${S.move} 기준 예상값이에요.</p>`;
   body.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { S.day = b.dataset.day; renderS4(); });
-  body.querySelectorAll('.stop[data-oreum]').forEach(b => b.onclick = e => { if (e.target.closest('[data-alt]')) return; openSheet(+b.dataset.oreum); });
-  body.querySelectorAll('[data-alt]').forEach(b => b.onclick = e => { e.stopPropagation(); S.s3mode = 'rain'; go('s3'); });
-  body.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => toast('근처 식당 찾기는 다음 버전에서 채워요.'));
-  $('addPlace').onclick = () => { S.s3mode = 'kid'; go('s3'); };
+  bindOpen('#s4body .tl');
+  body.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => openFind('rain'));
+  body.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => { S.mealIdx = +b.dataset.meal; S.s3mode = 'meal'; go('s3'); });
+  $('addPlace').onclick = () => openFind(S.rain && S.day === 'today' ? 'rain' : 'kid');
   const u = $('undo'); if (u) u.onclick = undo;
 }
 function undo() {
@@ -689,12 +774,12 @@ function renderS5() {
 
 /* ───────── 저장한 곳 ───────── */
 function renderSaved() {
-  const list = [...S.saved].map(byId);
+  const list = [...S.saved].map(get), ore = list.filter(isOreum), other = list.filter(x => !isOreum(x));
   $('savedbody').innerHTML = list.length
-    ? `${say('저장해 둔 오름이에요. 눌러서 오늘 일정에 넣을 수 있어요.')}${listHTML(list, false)}`
-    : `${say('아직 저장한 곳이 없어요. 오름을 열고 ☆ 저장하기를 눌러 보세요.')}<button class="btn line" type="button" id="toFind">오름 둘러보기</button>`;
-  document.querySelectorAll('#savedbody [data-oreum]').forEach(c => c.onclick = () => openSheet(+c.dataset.oreum));
-  const f = $('toFind'); if (f) f.onclick = () => { S.s3mode = 'kid'; go('s3'); };
+    ? `${say('저장해 둔 곳이에요. 눌러서 오늘 일정에 넣을 수 있어요.')}${ore.length ? oreumList(ore, false) : ''}${other.length ? `<div style="height:10px"></div>${placeList(other)}` : ''}`
+    : `${say('아직 저장한 곳이 없어요. 장소를 열고 ☆ 저장하기를 눌러 보세요.')}<button class="btn line" type="button" id="toFind">오름 둘러보기</button>`;
+  bindOpen('#savedbody');
+  const f = $('toFind'); if (f) f.onclick = () => openFind('kid');
 }
 
 const RENDER = { s1: renderS1, s2: renderS2, s3: renderS3, s4: renderS4, s5: renderS5, saved: renderSaved };
@@ -709,11 +794,11 @@ function toast(text, btn, fn) {
 let pushT;
 function push(kind) {
   if (S.current === 's1') finishS1();
-  const p = $('push');
+  const p = $('push'), w = wetRows(S.plans.today)[0];
   p.innerHTML = kind === 'rain'
-    ? `${ODANG}<div><small>가당오당 · 지금</small><span><b>아이고, 오늘 오후 2시까지 비가 와요.</b> ${esc(byId(1).name)} 대신 비 그친 뒤 오를 곳을 찾아 뒀어요.</span></div>`
+    ? `${ODANG}<div><small>가당오당 · 지금</small><span><b>아이고, 오늘 오후 2시까지 비가 와요.</b> ${w ? esc(get(w.id).name) + ' 대신 ' : ''}아이랑 갈 실내 장소를 찾아 뒀어요.</span></div>`
     : `${ODANG}<div><small>가당오당 · 지금</small><span><b>숙소 가는 ○○○번 막차가 30분 남았어요.</b> 지금 정류장으로 가면 넉넉해요.</span></div>`;
-  p.onclick = () => { p.classList.remove('on'); if (kind === 'rain') { S.s3mode = 'rain'; go('s3', { reset: true }); } else go('s5', { reset: true }); };
+  p.onclick = () => { p.classList.remove('on'); if (kind === 'rain') { S.s3mode = 'rain'; S.history = []; go('s3', { noHistory: true }); S.history = ['s2']; } else { S.history = []; go('s5', { noHistory: true }); S.history = ['s2']; } };
   p.classList.add('on'); clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('on'), 7000);
 }
 
@@ -726,7 +811,7 @@ $('wRain').onclick = () => setRain(true);
 $('wSun').onclick = () => setRain(false);
 $('pushRain').onclick = () => { setRain(true); push('rain'); };
 $('pushBus').onclick = () => push('bus');
-$('restart').onclick = () => { S.s1step = 0; S.plans = defaultPlans(); S.prevPlan = null; S.saved.clear(); S.pick = null; go('s1', { reset: true }); };
+$('restart').onclick = () => { S.s1step = 0; S.plans = defaultPlans(); S.prevPlan = null; S.saved.clear(); S.pick = null; S.mealIdx = null; go('s1', { reset: true }); };
 
 /* ───────── 시작: oreums.json 읽기 ───────── */
 (async function start() {
