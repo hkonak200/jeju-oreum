@@ -1,0 +1,26 @@
+# 가당오당 · GitHub에 올리지 않을 파일
+# (이미 git에 올라간 파일은 .gitignore로 막을 수 없어요. 올리기 전에 꼭 확인하세요.)
+
+# AI 연결 설정 (서버 주소·설정이 들어가요. 견본은 config.example.js)
+config.js
+config.local.js
+
+# 키·비밀번호가 들어갈 수 있는 파일
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+*secret*
+*token*
+
+# 임시 파일
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

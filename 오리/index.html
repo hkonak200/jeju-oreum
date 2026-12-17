@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#257DE0">
+<title>가당오당 · 제주 여행 동행</title>
+<style>
+  :root {
+    --sea: #257DE0; --sea-ink: #1B64BE; --sea-soft: #E8F1FC;
+    --sky: #F5F9FE; --card: #FFFFFF;
+    --tang: #F47230; --tang-soft: #FFF1E8; --tang-ink: #7A3510;
+    --ink: #1F1F1F; --ink2: #595959; --line: #DCE6F2;
+    --ok: #1D6B4C; --ok-soft: #E7F6EF; --danger: #C9372C;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: var(--ink); background: #DDE8F5; line-height: 1.5; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  /* ── 바깥 무대 (데스크톱에서만 폰 틀) ── */
+  .stage { min-height: 100%; display: flex; gap: 28px; align-items: center; justify-content: center; padding: 24px; }
+  .phone { position: relative; width: 390px; height: 844px; max-height: calc(100vh - 48px); background: var(--sky); border-radius: 44px; overflow: hidden;
+           box-shadow: 0 0 0 10px #1F2A37, 0 24px 60px rgba(15,40,80,.35); display: flex; flex-direction: column; }
+  .demo { width: 230px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+  .demo h2 { font-size: 13px; color: var(--ink2); margin: 0; letter-spacing: .04em; }
+  .demo .box { background: #fff; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 10px rgba(15,50,90,.08); }
+  .demo button { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 10px; text-align: left; font-weight: 700; }
+  .demo button[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-soft); color: var(--sea-ink); }
+  .demo .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .demo .seg button { text-align: center; }
+  .demo p { margin: 0; color: var(--ink2); font-size: 12.5px; }
+  @media (max-width: 700px) {
+    body { background: var(--sky); }
+    .stage { display: block; padding: 0; }
+    .phone { width: 100%; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; }
+    .demo { width: auto; padding: 16px; }
+  }
+
+  /* ── 폰 안쪽 ── */
+  .statusbar { flex: none; height: 34px; padding: 8px 28px 0; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  @media (max-width: 700px) { .statusbar { display: none; } }
+  .views { position: relative; flex: 1; min-height: 0; }
+  .view { position: absolute; inset: 0; display: none; flex-direction: column; }
+  .view.on { display: flex; animation: in .18s ease-out; }
+  @keyframes in { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+  .scroll { flex: 1; overflow-y: auto; padding: 4px 18px 24px; }
+  .topbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px 8px; }
+  .topbar h1 { font-size: 19px; margin: 0; flex: 1; }
+  .back { width: 44px; height: 44px; border: 0; background: none; border-radius: 12px; font-size: 22px; }
+  .tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-top: 1px solid var(--line); padding-bottom: 6px; }
+  .tabs button { border: 0; background: none; padding: 8px 0 4px; font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 52px; }
+  .tabs button span { font-size: 20px; line-height: 1.2; }
+  .tabs button[aria-current="page"] { color: var(--sea-ink); font-weight: 800; }
+
+  /* 공통 부품 */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; border-radius: 14px; border: 0; font-size: 17px; font-weight: 800; padding: 0 16px; }
+  .btn.primary { background: var(--sea); color: #fff; }
+  .btn.accent { background: var(--tang); color: var(--ink); }
+  .btn.line { background: #fff; color: var(--sea-ink); box-shadow: inset 0 0 0 2px var(--sea); }
+  .btn.quiet { background: none; color: var(--sea-ink); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; font-size: 15.5px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; }
+  .row .btn { flex: 1; font-size: 15.5px; padding: 0 10px; white-space: nowrap; }
+  .odang { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; margin: 4px 0 14px; }
+  .odang svg { width: 44px; height: 44px; }
+  .odang p { margin: 0; background: #fff; border-radius: 4px 16px 16px 16px; padding: 9px 12px; font-size: 15px; box-shadow: 0 1px 2px rgba(15,50,90,.06); }
+  .odang p b.j { color: var(--sea-ink); }
+  .tag { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; border-radius: 8px; padding: 1px 8px; background: var(--sea-soft); color: var(--sea-ink); white-space: nowrap; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--tang-soft); color: var(--tang-ink); }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .sec { font-size: 14px; font-weight: 800; color: var(--ink2); margin: 18px 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .sec small { font-weight: 400; font-size: 12px; }
+  .note { font-size: 12px; color: var(--ink2); margin: 10px 2px 0; }
+
+  /* S1 처음 실행 */
+  #s1 .scroll { padding-top: 12px; display: flex; flex-direction: column; }
+  .steps { display: flex; gap: 6px; margin-bottom: 18px; }
+  .steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+  .steps i.on { background: var(--sea); }
+  .q h2 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .q .help { color: var(--ink2); margin: 0 0 16px; font-size: 14.5px; }
+  .choices { display: grid; gap: 9px; }
+  .choice { border: 2px solid var(--line); background: #fff; border-radius: 16px; min-height: 58px; padding: 10px 16px; display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; text-align: left; }
+  .choice span { font-size: 24px; }
+  .choice > span:first-child { flex: none; width: 34px; text-align: center; }
+  .choice .tx { display: grid; gap: 1px; }
+  .choice .tx small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+  .choice[aria-checked="true"] { border-color: var(--sea); background: var(--sea-soft); color: var(--sea-ink); }
+  .choice[aria-checked="true"] .tx small { color: var(--sea-ink); }
+  /* 취향 입력 */
+  .prog { font-size: 15px; font-weight: 800; color: var(--sea-ink); margin-left: auto; padding-right: 10px; }
+  #pref .scroll { padding-top: 6px; }
+  #pref .q h2 { margin-bottom: 8px; }
+  #pref .odang { margin: 0 0 14px; }
+  .chipsum { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .chipsum span { background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 13.5px; font-weight: 700; }
+  .relax { background: var(--tang-soft); color: var(--tang-ink); border-radius: 12px; padding: 8px 12px; font-size: 13.5px; margin-bottom: 10px; }
+  .tag.chk { background: #FFF6DB; color: #6B4A00; border: 1px solid #F2A600; }
+  .place.rec .score { background: var(--tang-soft); color: var(--tang-ink); border-radius: 999px; padding: 2px 11px; font-weight: 800; font-size: 14px; }
+  .place.rec .why { margin: 8px 0 6px; font-size: 14.5px; line-height: 1.5; }
+  .place.rec .why b { display: block; font-size: 12.5px; color: var(--sea-ink); }
+  .aipanel { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 0 0 12px; display: grid; gap: 6px; }
+  .aipanel p { margin: 0; font-size: 14px; color: var(--ink2); }
+  .aipanel.off { background: #F4F6F9; }
+  .aipanel.on { border-color: var(--sea); background: var(--sea-soft); }
+  .aipanel.warn { border-color: #F2A600; background: #FFF6DB; }
+  .aipanel .btn[disabled] { opacity: .55; }
+  .place.rec .score.ai { background: var(--sea); color: #fff; }
+  .place.rec .course { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; }
+  .place.rec .course b { color: var(--tang-ink); }
+  .band.pref { background: var(--sea-soft); color: var(--sea-ink); margin: 10px 0 0; }
+  .band.pref .ic { font-size: 26px; }
+  .band.pref b { display: block; font-size: 16.5px; }
+  .band.pref small { display: block; font-size: 13px; color: var(--ink2); }
+  .field { display: grid; gap: 6px; margin-bottom: 12px; font-weight: 700; font-size: 14.5px; }
+  .field input, .field select { font: inherit; font-weight: 400; font-size: 16px; min-height: 50px; border: 2px solid var(--line); border-radius: 14px; padding: 0 14px; background: #fff; }
+  .s1foot { margin-top: auto; padding-top: 18px; display: grid; gap: 4px; }
+  .welcome { text-align: center; padding-top: 30px; }
+  .welcome svg { width: 110px; height: 110px; }
+  .welcome h2 { font-size: 30px; margin: 8px 0 2px; color: var(--sea-ink); }
+  .welcome p { color: var(--ink2); margin: 0 0 6px; }
+
+  /* S2 홈 */
+  .hello { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
+  .hello h1 { font-size: 23px; margin: 0; }
+  .hello small { color: var(--ink2); font-size: 13px; display: block; }
+  .band { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 16px; padding: 12px 14px; text-align: left; margin-bottom: 8px; }
+  .band.next { background: var(--sea); color: #fff; }
+  .band.next b { display: block; font-size: 16.5px; }
+  .band.next small { font-size: 13px; opacity: .95; }
+  .band.rain { background: var(--tang-soft); color: var(--tang-ink); font-weight: 700; font-size: 14.5px; }
+  .band .go { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scard { border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 14px 13px 12px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-height: 118px; }
+  .scard .ic { font-size: 28px; line-height: 1.1; }
+  .scard b { font-size: 18px; letter-spacing: -.01em; }
+  .scard small { color: var(--ink2); font-size: 12.5px; }
+  .scard.hot { border-color: var(--sea); box-shadow: 0 0 0 3px rgba(37,125,224,.15); }
+  .scard .dot { align-self: flex-start; background: var(--tang); color: var(--ink); font-weight: 800; font-size: 11.5px; border-radius: 999px; padding: 0 8px; }
+  .hscroll { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; scroll-snap-type: x mandatory; }
+  .mini { flex: none; width: 200px; scroll-snap-align: start; border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 5px; }
+  .mini b { font-size: 16.5px; }
+  .mini small { color: var(--ink2); font-size: 12.5px; }
+
+  /* S3 장소 찾기 */
+  .affected { background: var(--tang-soft); border-radius: 16px; padding: 11px 14px; margin-bottom: 4px; color: var(--tang-ink); font-size: 14px; }
+  .affected b { display: block; font-size: 14.5px; }
+  .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; }
+  .chip { flex: none; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+  .chip[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-soft); color: var(--sea-ink); }
+  .toggle { display: grid; grid-template-columns: 1fr 1fr; background: #E6EEF8; border-radius: 12px; padding: 3px; margin-bottom: 10px; }
+  .toggle button { border: 0; background: none; min-height: 40px; border-radius: 10px; font-weight: 700; color: var(--ink2); }
+  .toggle button[aria-pressed="true"] { background: #fff; color: var(--sea-ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .list { display: grid; gap: 10px; }
+  .place { width: 100%; border: 1.5px solid var(--line); background: #fff; border-radius: 18px; padding: 13px 14px; text-align: left; display: grid; gap: 6px; }
+  .place .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .place h3 { margin: 0; font-size: 17.5px; }
+  .place .meta { font-size: 13px; color: var(--ink2); }
+  .place .walk { font-size: 13.5px; font-weight: 800; color: var(--sea-ink); white-space: nowrap; }
+  .empty { text-align: center; color: var(--ink2); padding: 26px 10px; background: #fff; border-radius: 18px; }
+  .map { position: relative; background: #CFE4FA; border-radius: 18px; overflow: hidden; }
+  .map svg { display: block; width: 100%; height: auto; }
+  .pin { cursor: pointer; }
+  .pin:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+
+  /* 장소 시트 */
+  .scrim { position: absolute; inset: 0; background: rgba(10,25,45,.42); display: none; z-index: 20; }
+  .scrim.on { display: block; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: #fff; border-radius: 24px 24px 0 0; max-height: 86%; display: flex; flex-direction: column; transform: translateY(105%); visibility: hidden; transition: transform .22s ease-out, visibility 0s .22s; }
+  .sheet.on { transform: none; visibility: visible; transition: transform .22s ease-out; }
+  .sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 9px auto 2px; flex: none; }
+  .sheet .body { overflow-y: auto; padding: 6px 20px 10px; }
+  .sheet h2 { margin: 2px 0 2px; font-size: 23px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .facts div { background: var(--sky); border-radius: 12px; padding: 8px 10px; }
+  .facts small { display: block; font-size: 11.5px; color: var(--ink2); }
+  .facts b { font-size: 15px; }
+  .story { background: var(--sky); border-left: 4px solid var(--tang); border-radius: 4px 12px 12px 4px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
+  .story b { display: block; font-size: 12px; color: var(--tang-ink); margin-bottom: 2px; }
+  .story p { margin: 0 0 4px; }
+  .sheet ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+  .sheet .foot { flex: none; padding: 10px 20px 18px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+
+  /* S4 일정 */
+  .daytabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .daytabs button { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font-weight: 800; }
+  .daytabs button[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: #fff; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { position: relative; padding-left: 64px; }
+  .tl li + li { margin-top: 4px; }
+  .tl .t { position: absolute; left: 0; top: 12px; width: 50px; text-align: right; font-weight: 800; font-size: 14.5px; }
+  .tl .stop { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 11px 13px; width: 100%; text-align: left; display: grid; gap: 3px; }
+  .tl .stop b { font-size: 16.5px; }
+  .tl .stop small { color: var(--ink2); font-size: 12.5px; }
+  .tl .stop.meal { border-style: dashed; }
+  .tl .stop.wait { background: var(--sky); border-style: dashed; }
+  .tl .stop.new { border-color: var(--tang); box-shadow: 0 0 0 3px rgba(244,114,48,.18); }
+  .tl .move { font-size: 12.5px; color: var(--ink2); padding: 6px 0 6px 14px; margin-left: 4px; border-left: 2px dotted #B8C8DC; }
+  .tl .move.rest { color: var(--ok); font-weight: 700; }
+  .alt { margin-top: 6px; background: var(--tang-soft); border-radius: 12px; padding: 8px 10px; font-size: 13.5px; color: var(--tang-ink); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .alt button { border: 0; background: #fff; color: var(--sea-ink); font-weight: 800; border-radius: 10px; min-height: 38px; padding: 0 10px; white-space: nowrap; }
+  .opt { width: 100%; border: 2px solid var(--line); background: #fff; border-radius: 18px; padding: 13px 14px; text-align: left; display: grid; gap: 4px; margin-bottom: 10px; }
+  .opt b { font-size: 17px; color: var(--sea-ink); }
+  .opt small { font-size: 13px; color: var(--ink2); }
+  .opt[aria-pressed="true"] { border-color: var(--sea); background: var(--sea-soft); }
+  .opt .diff { display: block; font-size: 13px; color: var(--ink2); line-height: 1.45; }
+  .opt .diff:last-child { color: var(--ink); font-weight: 700; margin-top: 2px; }
+  .tl .stop.meal:disabled { cursor: default; opacity: 1; }
+  .tl .alt { margin-top: 6px; }
+  .stickyfoot { flex: none; padding: 10px 18px 14px; background: var(--sky); border-top: 1px solid var(--line); display: grid; gap: 6px; }
+
+  /* S5 버스 */
+  .bus { background: #fff; border-radius: 20px; padding: 16px; border: 1.5px solid var(--line); }
+  .bus .stopname { font-size: 13.5px; color: var(--ink2); }
+  .bus .route { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+  .bus .num { background: var(--sea); color: #fff; border-radius: 10px; padding: 2px 10px; font-weight: 800; font-size: 17px; }
+  .bus .eta { font-size: 34px; font-weight: 800; color: var(--sea-ink); letter-spacing: -.02em; }
+  .bus .eta small { font-size: 16px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 16px; padding: 12px 14px; border: 1.5px solid var(--line); margin-top: 10px; width: 100%; text-align: left; }
+  .switch b { display: block; font-size: 16px; }
+  .switch small { color: var(--ink2); font-size: 12.5px; }
+  .knob { flex: none; width: 50px; height: 30px; border-radius: 15px; background: #C9D3DF; position: relative; transition: background .15s; }
+  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .switch[aria-checked="true"] .knob { background: var(--sea); }
+  .switch[aria-checked="true"] .knob::after { left: 23px; }
+  table.tt { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; font-size: 14px; margin-top: 8px; }
+  table.tt th, table.tt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.tt th { background: var(--sky); font-size: 12.5px; color: var(--ink2); }
+
+  /* 알림 · 토스트 */
+  .push { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 40; background: rgba(255,255,255,.97); border-radius: 20px; padding: 11px 13px; box-shadow: 0 10px 30px rgba(0,0,0,.22); display: grid; grid-template-columns: 34px 1fr; gap: 10px; text-align: left; border: 0; transform: translateY(-140%); transition: transform .3s ease-out; width: auto; }
+  .push.on { transform: none; }
+  .push svg { width: 34px; height: 34px; }
+  .push small { color: var(--ink2); font-size: 11.5px; display: block; }
+  .push span { font-size: 14px; }
+  .toast { position: absolute; left: 14px; right: 14px; bottom: 76px; z-index: 30; background: #1F2A37; color: #fff; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 14.5px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: .2s; }
+  .toast.on { opacity: 1; pointer-events: auto; transform: none; }
+  .toast button { margin-left: auto; border: 0; background: none; color: #9CC8FF; font-weight: 800; min-height: 40px; white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="phone" id="phone">
+    <div class="statusbar" aria-hidden="true"><span id="clock">7:35</span><span>5G ▮▮▮</span></div>
+
+    <!-- 알림 배너 (화면 밖에서 오는 길) -->
+    <button class="push" id="push" type="button" aria-live="polite"></button>
+
+    <div class="views">
+
+      <!-- S1 처음 실행 -->
+      <section class="view" id="s1" aria-label="처음 실행">
+        <div class="scroll" id="s1body"></div>
+      </section>
+
+      <!-- S2 홈 -->
+      <section class="view" id="s2" aria-label="홈">
+        <div class="scroll" id="s2body"></div>
+      </section>
+
+      <!-- S3 장소 찾기 -->
+      <section class="view" id="s3" aria-label="장소 찾기">
+        <div class="topbar"><button class="back" type="button" data-back aria-label="뒤로">←</button><h1 id="s3title">장소 찾기</h1></div>
+        <div class="scroll" id="s3body"></div>
+      </section>
+
+      <!-- S4 일정 -->
+      <section class="view" id="s4" aria-label="일정">
+        <div class="topbar"><button class="back" type="button" data-back aria-label="뒤로">←</button><h1 id="s4title">내 일정</h1></div>
+        <div class="scroll" id="s4body"></div>
+        <div class="stickyfoot" id="s4foot" hidden></div>
+      </section>
+
+      <!-- S5 버스 -->
+      <section class="view" id="s5" aria-label="버스">
+        <div class="topbar"><button class="back" type="button" data-back aria-label="뒤로">←</button><h1>버스 언제 와요?</h1></div>
+        <div class="scroll" id="s5body"></div>
+      </section>
+
+      <!-- 저장한 곳 -->
+      <section class="view" id="saved" aria-label="저장한 곳">
+        <div class="topbar"><button class="back" type="button" data-back aria-label="뒤로">←</button><h1>저장한 곳</h1></div>
+        <div class="scroll" id="savedbody"></div>
+      </section>
+
+      <!-- 취향 입력 (질문 4개, 한 화면에 하나씩) -->
+      <section class="view" id="pref" aria-label="취향 입력">
+        <div class="topbar"><button class="back" type="button" id="prefBack" aria-label="홈으로">←</button><div class="prog" id="prefProg" aria-live="polite">1/4</div></div>
+        <div class="scroll" id="prefBody"></div>
+        <div class="stickyfoot" id="prefFoot"></div>
+      </section>
+
+      <!-- 추천 결과 -->
+      <section class="view" id="recs" aria-label="추천 결과">
+        <div class="topbar"><button class="back" type="button" data-back aria-label="뒤로">←</button><h1>이런 오름 어때요?</h1></div>
+        <div class="scroll" id="recsbody"></div>
+      </section>
+
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="아래 탭">
+      <button type="button" data-tab="s2"><span>🏠</span>홈</button>
+      <button type="button" data-tab="s4"><span>🗓️</span>내 일정</button>
+      <button type="button" data-tab="saved"><span>⭐</span>저장한 곳</button>
+    </nav>
+
+    <!-- 장소 시트 (아래 탭까지 덮음) -->
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+    <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastBtn" hidden></button></div>
+  </div>
+
+  <!-- 시연용 조작 (앱 밖) -->
+  <aside class="demo" aria-label="시연용 조작">
+    <div class="box">
+      <h2>시연 · 날씨</h2>
+      <div class="seg"><button type="button" id="wSun">☀️ 맑음</button><button type="button" id="wRain">🌧️ 비</button></div>
+      <p>오늘(2일째) 오후 2시까지 비가 오는 상황을 켜고 끌 수 있어요.</p>
+    </div>
+    <div class="box">
+      <h2>시연 · 알림 보내기</h2>
+      <button type="button" id="pushRain">🔔 날씨 대안 알림</button>
+      <button type="button" id="pushBus">🔔 막차 알림</button>
+    </div>
+    <div class="box">
+      <h2>시연 · 처음부터</h2>
+      <button type="button" id="restart">↺ 처음 실행부터 다시</button>
+      <p>오름 정보는 oreums.json, 차 이동 시간·버스는 예시 값이에요.</p>
+    </div>
+  </aside>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* ───────── 오당이 그림 ───────── */
+const ODANG = '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="45" r="30" fill="#F47230"/><path d="M40 16c-2-6 0-10 4-12" stroke="#2E7D4F" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M44 14c8-6 18-4 20 2-8 4-15 3-20-2z" fill="#3FA266"/><circle cx="31" cy="44" r="3.4" fill="#1F1F1F"/><circle cx="49" cy="44" r="3.4" fill="#1F1F1F"/><path d="M33 54c4 4 10 4 14 0" stroke="#1F1F1F" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="25" cy="52" r="3.5" fill="#FFB08A" opacity=".8"/><circle cx="55" cy="52" r="3.5" fill="#FFB08A" opacity=".8"/></svg>';
+const say = html => `<div class="odang">${ODANG}<p>${html}</p></div>`;
+const J = w => `<b class="j">${w}</b>`;   // 제주 말 (인사·감탄만)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ───────── 데이터 ───────── */
+let OREUMS = [];   // oreums.json
+// 실내 장소와 식당은 아직 데이터가 없어 예시 값으로 둠 (실제 장소 아님)
+const PLACES = [
+  { id: 'p1', name: '실내 놀이터', area: '애월읍', stay: 90, open: '10:00~19:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '🍼 수유실'], desc: '비 오는 날 아이들이 마음껏 뛰어놀 수 있는 실내 놀이 공간이에요.' },
+  { id: 'p2', name: '실내 전시관', area: '애월읍', stay: 80, open: '9:00~18:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '👶 유아차 대여'], desc: '빛과 소리로 꾸민 전시를 걸으며 보는 곳이에요. 비를 맞지 않고 1시간 넘게 머물 수 있어요.' },
+  { id: 'p3', name: '감귤 따기 체험 (비닐하우스)', area: '한림읍', stay: 60, open: '9:00~17:00', kid: true, fac: ['🚻 화장실', '🅿 주차'], desc: '지붕이 있는 하우스 안에서 귤을 따고 맛볼 수 있어요. 겨울이 제철이에요.' },
+  { id: 'p4', name: '실내 수족관', area: '성산읍', stay: 100, open: '9:30~18:00', kid: true, fac: ['🚻 화장실', '🅿 주차', '🍼 수유실', '👶 유아차 대여'], desc: '바다 생물을 가까이에서 볼 수 있는 큰 실내 수족관이에요.' }
+];
+const MEALS = [
+  { id: 'm1', name: '가족 돈가스 식당', area: '애월읍', open: '11:00~20:00', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '아이 메뉴가 따로 있고 자리가 넓어요.' },
+  { id: 'm2', name: '고기국수 식당', area: '한림읍', open: '10:00~19:00', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '맵지 않은 국수라 아이도 잘 먹어요.' },
+  { id: 'm3', name: '해물 뚝배기 식당', area: '구좌읍', open: '10:30~19:30', fac: ['🪑 유아 의자', '🚻 화장실', '🅿 주차'], desc: '좌식·입식 자리가 함께 있어요.' },
+  { id: 'm4', name: '바닷가 덮밥 식당', area: '성산읍', open: '11:00~19:00', fac: ['🪑 유아 의자', '🚻 화장실'], desc: '창가 자리에서 바다가 보여요.' }
+];
+// 지도용 대략 위치 (oreums.json에 좌표가 없어 앱 쪽에서 둠)
+const POS = { '성산일출봉':[126.942,33.458], '새별오름':[126.357,33.366], '다랑쉬오름':[126.832,33.478], '용눈이오름':[126.834,33.457], '따라비오름':[126.773,33.391], '아부오름':[126.768,33.437],
+  '거문오름':[126.712,33.440], '금오름':[126.305,33.358], '산굼부리':[126.687,33.435], '높은오름':[126.800,33.440], '백약이오름':[126.780,33.410], '물영아리오름':[126.680,33.350],
+  '도두봉':[126.470,33.511], '사라봉':[126.555,33.522], '송악산':[126.288,33.205], '군산오름':[126.340,33.250], '대수산봉':[126.890,33.460], '지미봉':[126.920,33.500],
+  '서우봉':[126.670,33.540], '큰노꼬메오름':[126.350,33.430], '족은노꼬메오름':[126.370,33.425], '어승생악':[126.490,33.385], '두산봉':[126.900,33.470], '비양봉':[126.228,33.414], '수월봉':[126.160,33.300] };
+const STAY = { name: '애월 숙소', pos: [126.33, 33.462], area: '애월읍' };
+// 차로 가는 예상 시간 (분, 예시 값)
+const FROM_STAY = { '애월읍': 10, '한림읍': 25, '구좌읍': 60, '성산읍': 75, '표선면': 65, '도두동': 20, '건입동': 35, '조천읍': 40, '남원읍': 65, '대정읍': 55, '안덕면': 45, '한경면': 35, '해안동': 25 };
+const BETWEEN = { '구좌읍|성산읍': 20, '구좌읍|표선면': 30, '성산읍|표선면': 30, '한림읍|구좌읍': 60, '한림읍|성산읍': 80, '한림읍|표선면': 60 };
+const get = id => OREUMS.find(o => o.id === id) || PLACES.find(p => p.id === id) || MEALS.find(m => m.id === id);
+const isOreum = x => typeof x.id === 'number';
+const area = x => !x ? STAY.area : x.area || x.location.split(' ')[1];
+function drive(a, b) {
+  if (a === b) return 10;
+  if (a === STAY.area) return FROM_STAY[b] || 45;
+  if (b === STAY.area) return FROM_STAY[a] || 45;
+  return BETWEEN[a + '|' + b] || BETWEEN[b + '|' + a] || 40;
+}
+const season = (() => { const m = new Date().getMonth() + 1; return m <= 2 || m === 12 ? '겨울' : m <= 5 ? '봄' : m <= 8 ? '여름' : '가을'; })();
+const kidOK = x => isOreum(x) ? x.walkingTime.summitMinutesMax <= 20 : !!x.kid;   // 오름: 정상까지 20분 이내
+const inSeason = o => isOreum(o) && o.bestSeasons.includes(season);
+const visitMin = x => isOreum(x) ? Math.max(30, x.walkingTime.summitMinutesMax * 2) + 20 : x.stay;
+
+/* ───────── 상태 ───────── */
+const S = {
+  who: '아이랑', move: '렌터카', alarm: true, rain: true,
+  day: 'today', saved: new Set(), history: [], current: null,
+  s3mode: 'rain', chips: new Set(['kid']), mapView: false,
+  plans: null, prevPlan: null,
+  pick: null, target: null, option: null, mealIdx: null,
+  s1step: 0, busAlarm: false, offline: false,
+  pref: { step: 0, a: {} }, ai: { key: null, status: "idle", result: null, msg: "" }
+};
+const RAIN_UNTIL = 14 * 60;
+
+/* ───────── 시간 계산 ───────── */
+const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const ko = m => { const h = Math.floor(m / 60), mm = m % 60; return (h < 12 ? '오전 ' + h : h === 12 ? '낮 12' : '오후 ' + (h - 12)) + '시' + (mm ? ' ' + mm + '분' : ''); };
+const moveWord = () => S.move === '버스·택시' ? '🚌 버스로' : S.move === '투어' ? '🚐 투어 차로' : '🚗 차로';
+const moveMul = () => S.move === '버스·택시' ? 1.8 : 1;
+const round5 = m => Math.round(m / 5) * 5;
+
+// 일정 항목: {k:'go', id} (오름 또는 실내 장소) | {k:'meal', mid?}
+function schedule(items, start = '8:40') {
+  let t = toMin(start), here = STAY.area, out = [];
+  for (const it of items) {
+    const row = { ...it };
+    if (it.k === 'go') {
+      const x = get(it.id), d = round5(drive(here, area(x)) * moveMul());
+      if (it.after) t = Math.max(t, toMin(it.after) - d - (d >= 60 ? 15 : 0));   // 비 그친 뒤에 닿도록 출발을 늦춤
+      row.travel = d; t += d;
+      if (d >= 60) { row.rest = 15; t += 15; }
+      row.at = t; row.end = t + visitMin(x); here = area(x);
+    } else if (it.k === 'meal') {
+      if (it.mid) { const m = get(it.mid), d = round5(drive(here, area(m)) * moveMul()); row.travel = d; t += d; here = area(m); }
+      row.at = Math.max(t, toMin('12:00')); row.end = row.at + 60; row.here = here;
+    }
+    t = row.end; out.push(row);
+  }
+  out.homeAt = t + round5(drive(here, STAY.area) * moveMul());
+  return out;
+}
+const wetRow = r => S.rain && r.k === 'go' && isOreum(get(r.id)) && r.at < RAIN_UNTIL;
+const wetRows = items => schedule(items).filter(wetRow);
+
+function defaultPlans() {
+  return {
+    today: [{ k: 'go', id: 1 }, { k: 'meal' }, { k: 'go', id: 4 }],
+    tomorrow: [{ k: 'go', id: 2 }, { k: 'meal' }, { k: 'go', id: 5 }]
+  };
+}
+const nextStop = () => schedule(S.plans.today).find(r => r.k === 'go');
+const departOf = r => r.at - r.travel - (r.rest || 0);
+
+/* ───────── 화면 이동 ───────── */
+const TAB_OF = { s2: 's2', s3: 's2', s4: 's4', s5: 's2', saved: 'saved', pref: 's2', recs: 's2' };
+function go(id, opts = {}) {
+  closeSheet();
+  if (S.current && !opts.noHistory && S.current !== id) S.history.push(S.current);
+  if (opts.reset) S.history = [];
+  S.current = id;
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $('tabs').hidden = id === 's1' || id === 'pref';
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === TAB_OF[id] ? 'page' : 'false'));
+  RENDER[id]();
+  const sc = document.querySelector('#' + id + ' .scroll'); if (sc) sc.scrollTop = 0;
+}
+function back() { const p = S.history.pop(); if (p) go(p, { noHistory: true }); else go('s2', { noHistory: true }); }
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) back(); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (b.dataset.tab === 's4') { S.day = 'today'; S.pick = null; S.mealIdx = null; } go(b.dataset.tab, { reset: true }); });
+function openFind(mode) { S.s3mode = mode; if (mode !== 'meal') S.mealIdx = null; go('s3'); }
+
+/* ───────── S1 처음 실행 ───────── */
+const Q = [
+  { key: 'who', title: '누구랑 왔어요?', help: '아이랑을 고르면 아이와 가기 쉬운 곳을 먼저 보여 줘요.',
+    opts: [['👨‍👩‍👧', '아이랑'], ['👵', '부모님이랑'], ['💑', '연인이랑'], ['🧑‍🤝‍🧑', '친구랑'], ['🎒', '혼자']] },
+  { key: 'move', title: '무엇을 타고 다녀요?', help: '고른 것에 맞춰 이동 시간을 계산해요.',
+    opts: [['🚗', '렌터카'], ['🚌', '버스·택시'], ['🚐', '투어']] },
+  { key: 'stay', title: '언제까지, 어디서 묵어요?', help: '날씨 알림과 막차 알림의 기준이 돼요.' },
+  { key: 'alarm', title: '알림을 보내도 될까요?', help: '비 소식이 있거나 막차가 가까울 때만 보내요. 광고는 보내지 않아요.',
+    opts: [['🔔', '알림 받기'], ['🔕', '나중에']] }
+];
+function renderS1() {
+  const b = $('s1body');
+  if (S.s1step === 0) {
+    b.innerHTML = `<div class="welcome">${ODANG}<h2>가당오당</h2><p>제주 말로 '가다가 오다가'</p></div>
+      ${say(`${J('혼저 옵서예!')} 저는 오당이예요. 누구랑, 무엇을 타고 다니는지 알려 주면 딱 맞게 챙겨 줄게요.`)}
+      <div class="s1foot"><button class="btn primary" type="button" id="s1next">시작해 볼게요</button>
+      <button class="btn quiet" type="button" id="s1skip">나중에 할게요 (설정에서 바꿀 수 있어요)</button></div>`;
+  } else if (S.s1step <= Q.length) {
+    const q = Q[S.s1step - 1], last = S.s1step === Q.length;
+    let inner;
+    if (q.key === 'stay') {
+      inner = `<label class="field">여행 날짜<input type="text" value="12월 16일 ~ 12월 19일 (3박 4일)" aria-label="여행 날짜"></label>
+               <label class="field">숙소<input type="text" value="${STAY.name}" aria-label="숙소"></label>`;
+    } else {
+      const cur = q.key === 'alarm' ? (S.alarm ? '알림 받기' : '나중에') : S[q.key];
+      inner = `<div class="choices" role="radiogroup" aria-label="${q.title}">${q.opts.map(([ic, t]) =>
+        `<button class="choice" type="button" role="radio" aria-checked="${cur === t}" data-v="${t}"><span>${ic}</span>${t}</button>`).join('')}</div>`;
+    }
+    b.innerHTML = `<div class="steps" aria-label="${S.s1step}/4 단계">${Q.map((_, i) => `<i class="${i < S.s1step ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="q"><h2>${q.title}</h2><p class="help">${q.help}</p>${inner}</div>
+      <div class="s1foot"><button class="btn primary" type="button" id="s1next">${last ? '가당오당 시작하기' : '다음'}</button>
+      <button class="btn quiet" type="button" id="s1skip">나중에 할게요 (설정에서 바꿀 수 있어요)</button></div>`;
+    b.querySelectorAll('.choice').forEach(c => c.onclick = () => {
+      const v = c.dataset.v; if (q.key === 'alarm') S.alarm = v === '알림 받기'; else S[q.key] = v;
+      b.querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', x === c));
+    });
+  } else {
+    const kid = S.who === '아이랑';
+    b.innerHTML = `<div class="welcome">${ODANG}<h2>${J('좋수다!')}</h2></div>
+      ${say(`${S.who} ${S.move}로 3박 4일이네요. ${kid ? '아이랑 가기 쉬운 곳을 먼저 보여 줄게요. ' : ''}${J('놀멍 쉬멍')} 다닐 수 있게 챙길게요.`)}
+      <div class="s1foot"><button class="btn primary" type="button" id="s1next">홈으로 가기</button></div>`;
+  }
+  $('s1next').onclick = () => { if (S.s1step > Q.length) return finishS1(); S.s1step++; renderS1(); };
+  const sk = $('s1skip'); if (sk) sk.onclick = finishS1;
+}
+function finishS1() {
+  S.chips = new Set(S.who === '아이랑' ? ['kid'] : []);
+  go('s2', { reset: true });
+}
+
+/* ───────── S2 홈 ───────── */
+function renderS2() {
+  const kid = S.who === '아이랑';
+  const nx = nextStop(), x = nx && get(nx.id);
+  const wet = wetRows(S.plans.today);
+  const cards = [
+    { id: 'rain', ic: '🌧️', t: '비가 와요', s: '아이랑 갈 실내 장소', hot: S.rain && wet.length > 0 },
+    { id: 'kid', ic: kid ? '🧒' : '🌿', t: kid ? '아이랑 쉬운 곳' : '가볍게 오를 곳', s: '정상까지 20분 이내 오름' },
+    { id: 'plan', ic: '🗓️', t: '오늘 일정 바꾸기', s: '이동 시간까지 맞춰 다시 짜기' },
+    { id: 'bus', ic: '🚌', t: '버스 언제 와요', s: '다음 버스와 막차' }
+  ];
+  if (S.move === '버스·택시') cards.splice(1, 0, cards.splice(3, 1)[0]);
+  const msg = !S.rain ? `${J('좋수다!')} 오늘은 비 소식이 없어요. ${nx ? ko(departOf(nx)) + '에 출발하면 넉넉해요.' : ''}`
+    : wet.length ? `${J('아이고,')} 비가 오네요. 🌧️ 카드를 누르면 아이랑 갈 실내 장소를 바로 찾아 줄게요.`
+    : `${J('좋수다!')} 비 오는 동안은 실내에 있도록 일정을 짜 뒀어요.`;
+  const recs = [...OREUMS].sort((a, b) => (inSeason(b) - inSeason(a)) || ((kid ? kidOK(b) - kidOK(a) : 0)) || a.walkingTime.summitMinutesMax - b.walkingTime.summitMinutesMax);
+  $('s2body').innerHTML = `
+    <div class="hello"><div><small>2일째 · 12월 17일 (목)</small><h1>지금 무슨 일이에요?</h1></div></div>
+    ${x ? `<button class="band next" type="button" id="bandNext"><div><small>다음 일정</small><b>${esc(x.name)} · ${hm(departOf(nx))} 출발</b><small>${moveWord()} 약 ${nx.travel}분</small></div><span class="go">›</span></button>` : ''}
+    ${S.rain ? (wet.length
+      ? `<button class="band rain" type="button" id="bandRain">☔ 오후 2시까지 비 · 야외 일정 ${wet.length}곳<span class="go">대안 보기 ›</span></button>`
+      : `<div class="band rain" style="background:var(--ok-soft);color:var(--ok)">☔ 오후 2시까지 비 · 비에 걸리는 일정은 없어요</div>`) : ''}
+    ${say(msg)}
+    <div class="cards">${cards.map(c => `<button class="scard ${c.hot ? 'hot' : ''}" type="button" data-card="${c.id}">${c.hot ? '<span class="dot">비 예보</span>' : ''}<span class="ic">${c.ic}</span><b>${c.t}</b><small>${c.s}</small></button>`).join('')}</div>
+    ${prefBand()}
+    <p class="sec">${season} 제철 오름 <small>oreums.json ${OREUMS.length}곳 중 8곳</small></p>
+    <div class="hscroll">${recs.slice(0, 8).map(r => `<button class="mini" type="button" data-id="${r.id}"><b>${esc(r.name)}</b><small>${esc(r.location)}</small>
+      <div class="tags">${inSeason(r) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}${kidOK(r) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}<span class="tag">⛰ 정상까지 ${r.walkingTime.summitMinutesMin}~${r.walkingTime.summitMinutesMax}분</span></div></button>`).join('')}</div>`;
+  const bn = $('bandNext'); if (bn) bn.onclick = () => { S.day = 'today'; S.pick = null; go('s4'); };
+  const br = $('bandRain'); if (br) br.onclick = () => openFind('rain');
+  $('bandPref').onclick = () => { S.pref.step = 0; go('pref'); };
+  const ps = $('prefShow'); if (ps) ps.onclick = () => go('recs');
+  document.querySelectorAll('#s2body [data-card]').forEach(c => c.onclick = () => {
+    const k = c.dataset.card;
+    if (k === 'rain') openFind('rain');
+    else if (k === 'kid') openFind('kid');
+    else if (k === 'plan') { S.day = 'today'; S.pick = null; go('s4'); }
+    else go('s5');
+  });
+  bindOpen('#s2body');
+}
+function bindOpen(root) {
+  document.querySelectorAll(root + ' [data-id]').forEach(c => {
+    const open = () => { const v = c.dataset.id; openSheet(/^\d+$/.test(v) ? +v : v); };
+    c.onclick = open;
+    if (c.tagName !== 'BUTTON') c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  });
+}
+
+/* ───────── S3 장소 찾기 ───────── */
+const CHIPS = [['kid', '✓ 아이 OK'], ['season', `🍊 ${season} 제철`], ['short', '⏱ 왕복 1시간 이내'], ['near', '📍 가까운 순']];
+const inToday = id => S.plans.today.some(i => i.id === id);
+function filteredOreums(excludePlanned) {
+  let list = OREUMS.filter(o => !(excludePlanned && inToday(o.id)));
+  if (S.chips.has('kid')) list = list.filter(kidOK);
+  if (S.chips.has('season')) list = list.filter(inSeason);
+  if (S.chips.has('short')) list = list.filter(o => o.walkingTime.summitMinutesMax * 2 <= 60);
+  if (S.chips.has('near')) list.sort((a, b) => drive(STAY.area, area(a)) - drive(STAY.area, area(b)));
+  else list.sort((a, b) => a.walkingTime.summitMinutesMax - b.walkingTime.summitMinutesMax);
+  return list;
+}
+const chipsHTML = () => `<div class="chips" role="group" aria-label="오름 걸러 보기">${CHIPS.map(([k, t]) => `<button class="chip" type="button" data-chip="${k}" aria-pressed="${S.chips.has(k)}">${t}</button>`).join('')}</div>`;
+const toggleHTML = () => `<div class="toggle" role="group" aria-label="보기 방식"><button type="button" data-view="list" aria-pressed="${!S.mapView}">목록으로 보기</button><button type="button" data-view="map" aria-pressed="${S.mapView}">지도로 보기</button></div>`;
+
+function renderS3() {
+  const kid = S.who === '아이랑', mode = S.s3mode;
+  let html = '';
+  if (mode === 'rain') {
+    $('s3title').textContent = '비 오는 날, 여기 어때요?';
+    const wet = wetRows(S.plans.today);
+    const indoor = [...PLACES].sort((a, b) => drive(STAY.area, area(a)) - drive(STAY.area, area(b)));
+    html = (S.rain
+      ? `<div class="affected"><b>☔ 오후 2시까지 비 · 비에 걸리는 일정 ${wet.length}곳</b>${wet.map(r => `${hm(r.at)} ${esc(get(r.id).name)}`).join(' · ') || '없어요'}</div>
+         ${say(`${J('아이고,')} 비가 오네요. 아이랑 지금 갈 수 있는 실내 장소를 가까운 순서로 찾아 뒀어요.`)}`
+      : say(`${J('좋수다!')} 오늘은 비 소식이 없어요. 그래도 실내 장소가 궁금하면 둘러봐요.`))
+      + `<p class="sec">🏛️ 지금 갈 수 있는 실내 <small>예시 장소</small></p>${placeList(indoor)}
+         <p class="sec">⛰️ 비 그친 오후 2시 이후, 오름 <small>oreums.json · 오늘 일정에 없는 곳</small></p>
+         ${chipsHTML()}${oreumList(filteredOreums(true), true)}`;
+  } else if (mode === 'meal') {
+    const rows = schedule(S.plans[S.day]), meal = rows[S.mealIdx];
+    const near = meal ? meal.here : STAY.area;
+    $('s3title').textContent = '점심, 아이랑 먹기 편한 곳';
+    const list = [...MEALS].sort((a, b) => drive(near, area(a)) - drive(near, area(b)));
+    html = say(`${meal ? ko(meal.at) : '점심'} 무렵 ${near} 근처에 있어요. 유아 의자와 화장실이 있는 식당을 가까운 순서로 골라 뒀어요.`)
+      + `<p class="sec">🍚 ${esc(near)} 근처 식당 <small>예시 식당</small></p>${placeList(list, near)}`;
+  } else {
+    $('s3title').textContent = kid ? '아이랑 쉬운 곳, 짧은 데부터' : '가볍게 오를 곳';
+    html = say(kid ? `정상까지 20분 안에 닿는 오름을 먼저 골라 뒀어요. 아이 걸음에 맞춰 천천히 올라요.` : `정상까지 금방 닿는 오름부터 보여 줄게요.`)
+      + toggleHTML() + chipsHTML() + (S.mapView ? mapHTML(filteredOreums(false)) : oreumList(filteredOreums(false), false));
+  }
+  $('s3body').innerHTML = html + `<p class="note">오름 정보는 oreums.json, 실내 장소·식당과 차 이동 시간(${STAY.name} 기준)은 예시 값이에요.</p>`;
+  document.querySelectorAll('#s3body [data-chip]').forEach(c => c.onclick = () => { const k = c.dataset.chip; S.chips.has(k) ? S.chips.delete(k) : S.chips.add(k); renderS3(); });
+  document.querySelectorAll('#s3body [data-view]').forEach(c => c.onclick = () => { S.mapView = c.dataset.view === 'map'; renderS3(); });
+  bindOpen('#s3body');
+}
+function placeList(list, from = STAY.area) {
+  return `<div class="list">${list.map(p => {
+    const d = round5(drive(from, area(p)) * moveMul());
+    return `<button class="place" type="button" data-id="${p.id}">
+      <div class="top"><h3>${esc(p.name)}</h3><span class="walk">${moveWord().slice(3)} ${d}분</span></div>
+      <div class="meta">${esc(p.area)} · ${p.fac.some(f => f.includes('유아 의자')) ? '식당' : '실내'} · ${p.open}</div>
+      <div class="tags">${p.kid ? '<span class="tag ok">✓ 아이 OK</span>' : ''}<span class="tag ok">✓ 오늘 영업</span>${p.fac.map(f => `<span class="tag">${f}</span>`).join('')}</div>
+    </button>`; }).join('')}</div>`;
+}
+function oreumList(list, after2) {
+  if (!list.length) return `<div class="empty">조건에 맞는 오름이 없어요.<br>위의 걸러 보기를 하나 꺼 보세요.</div>`;
+  return `<div class="list">${list.map(o => {
+    const d = round5(drive(STAY.area, area(o)) * moveMul());
+    return `<button class="place" type="button" data-id="${o.id}">
+      <div class="top"><h3>${esc(o.name)}</h3><span class="walk">${moveWord().slice(3)} ${d}분</span></div>
+      <div class="meta">${esc(o.location)} · 야외 · 높이 ${o.elevationM}m · 정상까지 ${o.walkingTime.summitMinutesMin}~${o.walkingTime.summitMinutesMax}분</div>
+      <div class="tags">${kidOK(o) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${inSeason(o) ? `<span class="tag warn">🍊 ${season} 제철</span>` : ''}${after2 && S.rain ? '<span class="tag">⛅ 오후 2시 이후</span>' : ''}${inToday(o.id) ? '<span class="tag">🗓️ 오늘 일정에 있어요</span>' : ''}${o.tips.length ? '<span class="tag">📝 주의할 점 있음</span>' : ''}</div>
+    </button>`; }).join('')}</div>`;
+}
+function mapHTML(list) {
+  const W = 340, H = 190, x = lon => 14 + (lon - 126.15) / (126.98 - 126.15) * (W - 28), y = lat => 16 + (33.56 - lat) / (33.56 - 33.2) * (H - 32);
+  const ids = new Set(list.map(o => o.id));
+  const many = OREUMS.length > 12;
+  const pins = OREUMS.filter(o => POS[o.name]).map(o => { const [lo, la] = POS[o.name], on = ids.has(o.id);
+    return `<g class="pin" tabindex="0" role="button" aria-label="${esc(o.name)}" data-id="${o.id}" opacity="${on ? 1 : .35}"><circle cx="${x(lo)}" cy="${y(la)}" r="${many ? 6 : 9}" fill="${on ? '#F47230' : '#8FA3B8'}" stroke="#fff" stroke-width="2"/><text x="${x(lo)}" y="${y(la) - (many ? 9 : 13)}" font-size="${many ? 8.5 : 11}" font-weight="700" text-anchor="middle" fill="#1F1F1F">${esc(o.name.replace('오름', ''))}</text></g>`; }).join('');
+  return `<div class="map"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="오름 대략 위치 지도">
+    <ellipse cx="${W / 2}" cy="${H / 2 + 4}" rx="${W / 2 - 10}" ry="${H / 2 - 22}" fill="#F3F7EE" stroke="#B9CDAA" stroke-width="2"/>
+    <circle cx="${x(126.53)}" cy="${y(33.36)}" r="7" fill="#C9D9B8"/><text x="${x(126.53)}" y="${y(33.36) + 18}" font-size="10" text-anchor="middle" fill="#595959">한라산</text>
+    <rect x="${x(STAY.pos[0]) - 7}" y="${y(STAY.pos[1]) - 7}" width="14" height="14" rx="3" fill="#257DE0"/><text x="${x(STAY.pos[0])}" y="${y(STAY.pos[1]) + 20}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1B64BE">숙소</text>
+    ${pins}</svg></div><p class="note">대략 위치예요. 핀을 누르면 자세히 볼 수 있어요.</p>`;
+}
+
+/* ───────── 장소 시트 ───────── */
+let lastFocus = null;
+function openSheet(id) {
+  const x = get(id); lastFocus = document.activeElement;
+  const oreum = isOreum(x), meal = MEALS.includes(x);
+  const from = meal && S.mealIdx != null ? (schedule(S.plans[S.day])[S.mealIdx] || {}).here || STAY.area : STAY.area;
+  const d = round5(drive(from, area(x)) * moveMul());
+  const already = !meal && inToday(id);
+  const facts = oreum
+    ? `<div><small>높이</small><b>${x.elevationM}m</b></div><div><small>정상까지</small><b>${x.walkingTime.summitMinutesMin}~${x.walkingTime.summitMinutesMax}분</b></div><div><small>올라온 높이</small><b>${x.heightFromBaseM == null ? '—' : x.heightFromBaseM + 'm'}</b></div>`
+    : `<div><small>${moveWord().slice(3)}</small><b>${d}분</b></div><div><small>영업</small><b>${x.open}</b></div><div><small>${meal ? '식사' : '머무는 시간'}</small><b>${meal ? '1시간' : '약 ' + x.stay + '분'}</b></div>`;
+  const mainBtn = meal ? '🍊 점심으로 정하기' : already ? '오늘 일정에 이미 있어요' : '🍊 오늘 일정에 넣기';
+  $('sheet').innerHTML = `<div class="grab"></div><div class="body">
+    <h2 id="sheetTitle">${esc(x.name)}</h2>
+    <div class="meta" style="color:var(--ink2);font-size:14px">${esc(oreum ? x.location : x.area)} · ${meal ? '지금 있는 곳' : STAY.name}에서 ${moveWord().slice(3)} 약 ${d}분 (예상)</div>
+    <div class="tags" style="margin-top:8px">${kidOK(x) ? '<span class="tag ok">✓ 아이 OK</span>' : ''}${oreum ? (inSeason(x) ? `<span class="tag warn">🍊 ${season} 제철</span>` : '') + `<span class="tag">🌲 야외</span><span class="tag">제철: ${x.bestSeasons.join('·')}</span>` : '<span class="tag ok">✓ 오늘 영업</span>' + x.fac.map(f => `<span class="tag">${f}</span>`).join('')}</div>
+    <div class="facts">${facts}</div>
+    ${oreum && S.rain ? say(`오늘은 오후 2시까지 비가 와요. 비 그친 뒤에 오르면 좋아요. 흙길이 미끄러우니 천천히 걸어요.`) : ''}
+    ${oreum ? `<div class="story"><b>설문대할망 이야기 (oreums.json)</b>${x.description.map(t => `<p>${esc(t)}</p>`).join('')}<p>${esc(x.story)}</p><p>${esc(x.walkingTime.note)} ${esc(x.seasonNote)}</p></div>
+      ${x.tips.length ? `<p class="sec" style="margin-top:8px">할망의 당부</p><ul>${x.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`
+      : `<p style="font-size:15px">${esc(x.desc)}</p><p class="note">예시 ${meal ? '식당' : '장소'}예요. 실제 앱에서는 장소 정보로 채워요.</p>`}
+  </div>
+  <div class="foot">
+    <button class="btn accent" type="button" id="mainAct" ${already ? 'disabled' : ''}>${mainBtn}</button>
+    <div class="row"><button class="btn line" type="button" id="saveIt">${S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'}</button><button class="btn line" type="button" id="closeSheet">다른 곳 보기</button></div>
+  </div>`;
+  $('scrim').classList.add('on'); $('sheet').classList.add('on');
+  $('closeSheet').onclick = closeSheet;
+  $('saveIt').onclick = () => { S.saved.has(id) ? S.saved.delete(id) : S.saved.add(id); $('saveIt').textContent = S.saved.has(id) ? '★ 저장됨' : '☆ 저장하기'; toast(S.saved.has(id) ? `${x.name}을(를) 저장했어요.` : '저장을 뺐어요.'); if (S.current === 'saved') renderSaved(); };
+  $('mainAct').onclick = () => {
+    if (already) return;
+    if (meal) return setMeal(id);
+    S.pick = id; S.day = 'today'; S.option = null;
+    const w = wetRows(S.plans.today)[0];
+    S.target = w ? w.id : null;
+    go('s4');
+  };
+  setTimeout(() => { if ($('sheet').classList.contains('on')) $('mainAct').focus({ preventScroll: true }); }, 50);
+}
+function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true }); lastFocus = null; $('phone').scrollTop = 0; }
+$('scrim').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet').classList.contains('on')) closeSheet(); });
+
+/* 점심으로 정하기 */
+function setMeal(mid) {
+  const day = S.day, idx = S.mealIdx;
+  if (idx == null || !S.plans[day][idx]) return;
+  const before = S.plans[day].map(i => ({ ...i }));
+  S.plans[day][idx] = { k: 'meal', mid };
+  S.mealIdx = null;
+  const r = schedule(S.plans[day])[idx];
+  S.history = []; go('s4', { noHistory: true });
+  toast(`좋수다! ${ko(r.at)} 점심은 ${get(mid).name}이에요.`, '되돌리기', () => { S.plans[day] = before; RENDER[S.current](); });
+}
+
+/* ───────── S4 일정 ───────── */
+// 바꾸기 선택지 두 개를 만든다
+function buildOptions() {
+  const base = S.plans.today, P = get(S.pick), T = S.target && get(S.target), R = S.rain;
+  const later = R ? { after: '14:00' } : {};   // 비 오는 날 오름은 오후 2시 이후
+  const pItem = { k: 'go', id: S.pick, isNew: 1, ...(isOreum(P) ? later : {}) };
+  const keep = base.filter(i => !(i.k === 'go' && i.id === S.target));
+  let A, B, aTitle, bTitle;
+  if (!isOreum(P)) {
+    // 실내 장소를 골랐을 때
+    aTitle = T ? `${T.name} 자리에만 넣기` : '일정 맨 앞에 넣기';
+    A = T ? base.map(i => i.k === 'go' && i.id === S.target ? pItem : i) : [pItem, ...base];
+    // 다시 짜기: 실내 → 점심 → 숙소에서 가까운 오름 하나 (비 그친 뒤, 일찍 돌아오기)
+    const rest = OREUMS.filter(o => !base.some(i => i.id === o.id))
+      .sort((a, b) => (drive(STAY.area, area(a)) + a.walkingTime.summitMinutesMax) - (drive(STAY.area, area(b)) + b.walkingTime.summitMinutesMax))[0];
+    // 실내 두 곳 → 점심 → 비 그친 뒤 가까운 오름
+    const second = PLACES.filter(p => p.id !== S.pick).sort((a, b) => drive(area(P), area(a)) - drive(area(P), area(b)))[0];
+    bTitle = R ? '오전은 실내 두 곳, 비 그치면 가까운 오름' : '숙소 가까이에서 다시 짜기';
+    B = [pItem, ...(R ? [{ k: 'go', id: second.id, isNew: 1 }] : []), { k: 'meal' }, ...(rest ? [{ k: 'go', id: rest.id, isNew: 1, ...later }] : [])];
+  } else {
+    // 오름을 골랐을 때: 비가 오면 오후로
+    aTitle = T ? `${T.name} 빼고, 이 오름은 오후에` : '일정 끝에 넣기';
+    A = T ? (() => { const out = []; keep.forEach(i => { out.push(i); if (i.k === 'meal') out.push(pItem); }); return out.some(i => i.isNew) ? out : [...out, pItem]; })() : [...base, pItem];
+    const indoor = [...PLACES].sort((a, b) => drive(STAY.area, area(a)) - drive(STAY.area, area(b)))[0];
+    bTitle = R ? '오전은 실내, 오후에 이 오름' : '이 오름 중심으로 다시 짜기';
+    B = R ? [{ k: 'go', id: indoor.id, isNew: 1 }, { k: 'meal' }, pItem] : [pItem, { k: 'meal' }];
+  }
+  return [{ key: 'one', title: aTitle, plan: A }, { key: 'all', title: bTitle, plan: B }];
+}
+// 원래 일정과 비교해 바뀌는 것만 짧게
+function diffText(plan) {
+  const oldIds = S.plans.today.filter(i => i.k === 'go').map(i => i.id), newIds = plan.filter(i => i.k === 'go').map(i => i.id);
+  const out = oldIds.filter(id => !newIds.includes(id)).map(id => get(id).name);
+  const inn = newIds.filter(id => !oldIds.includes(id)).map(id => get(id).name);
+  const same = newIds.filter(id => oldIds.includes(id)).map(id => get(id).name);
+  const rows = schedule(plan), wet = rows.filter(wetRow).length;
+  return `<span class="diff">빠짐: ${out.join(', ') || '없음'}</span><span class="diff">들어감: ${inn.join(', ')}</span>${same.length ? `<span class="diff">그대로: ${same.join(', ')}</span>` : ''}
+    <span class="diff">${S.rain ? (wet ? `☔ 비 맞는 일정 ${wet}곳` : '☔ 비 맞는 일정 없음') + ' · ' : ''}숙소 도착 약 ${hm(rows.homeAt)}</span>`;
+}
+
+function timelineHTML(items, interactive) {
+  const rows = schedule(items);
+  return `<ol class="tl">${rows.map((r, i) => {
+    const move = r.travel ? `<div class="move">${moveWord()} 약 ${r.travel}분</div>${r.rest ? `<div class="move rest">☕ 오래 탔으니 ${r.rest}분 쉬어 가요</div>` : ''}` : '';
+    let box;
+    if (r.k === 'go') {
+      const x = get(r.id), wet = wetRow(r), oreum = isOreum(x);
+      box = `<button class="stop ${r.isNew ? 'new' : ''}" type="button" data-id="${x.id}"><b>${oreum ? '' : '🏛️ '}${esc(x.name)}</b><small>${esc(oreum ? x.location : x.area)} · ${oreum ? '야외' : '실내'} · 머무는 시간 약 ${visitMin(x)}분</small></button>
+        ${wet && interactive ? `<div class="alt"><span>☔ 이 시간에 비가 와요</span><button type="button" data-alt>실내 장소 보기</button></div>` : ''}`;
+    } else {
+      const m = r.mid && get(r.mid);
+      box = `<button class="stop meal" type="button" data-meal="${i}" ${interactive ? '' : 'disabled'}><b>🍚 점심${m ? ' · ' + esc(m.name) : ''}</b><small>${m ? m.fac.join(' · ') : interactive ? '눌러서 근처 식당 찾기 ›' : '1시간'}</small></button>`;
+    }
+    return `${move ? `<li aria-hidden="true">${move}</li>` : ''}<li><span class="t">${hm(r.at)}</span>${box}</li>`;
+  }).join('')}<li><span class="t">${hm(rows.homeAt)}</span><div class="stop wait"><b>🏠 숙소 도착</b></div></li></ol>`;
+}
+
+function renderS4() {
+  const body = $('s4body'), foot = $('s4foot');
+  foot.hidden = true; foot.innerHTML = '';
+  if (S.pick && S.day === 'today') {
+    const P = get(S.pick), opts = buildOptions();
+    $('s4title').textContent = '이렇게 바꿔 볼까요?';
+    const cur = opts.find(o => o.key === S.option);
+    body.innerHTML = `${say(`${esc(P.name)}을(를) 넣는 방법이 두 가지예요. 눌러 보면 바뀐 일정을 먼저 보여 줄게요. 정한 뒤에도 되돌릴 수 있어요.`)}
+      ${opts.map(o => `<button class="opt" type="button" data-opt="${o.key}" aria-pressed="${S.option === o.key}"><b>${esc(o.title)}</b>${diffText(o.plan)}</button>`).join('')}
+      ${cur ? `<p class="sec">미리 보기 <small>8:40 ${STAY.name} 출발 · 🍊 새로 들어간 곳</small></p>${timelineHTML(cur.plan, false)}` : ''}`;
+    body.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { S.option = b.dataset.opt; renderS4(); });
+    if (cur) {
+      foot.hidden = false;
+      foot.innerHTML = `<div class="row"><button class="btn line" type="button" id="again">다시 고를래요</button><button class="btn primary" type="button" id="ok">이대로 할게요</button></div>`;
+      $('again').onclick = () => { S.pick = null; S.option = null; back(); };
+      $('ok').onclick = () => {
+        S.prevPlan = S.plans.today.map(i => ({ ...i }));
+        S.plans.today = cur.plan.map(({ isNew, ...i }) => i);
+        S.pick = null; S.option = null;
+        const nx = nextStop();
+        go('s2', { reset: true });
+        toast(`좋수다! ${ko(departOf(nx))}에 출발하면 돼요.`, '되돌리기', undo);
+      };
+    }
+    return;
+  }
+  $('s4title').textContent = S.day === 'today' ? '오늘 일정' : '내일 일정';
+  const items = S.plans[S.day];
+  const wet = S.day === 'today' ? wetRows(items).length : 0;
+  const msg = wet ? `${J('아이고,')} 비에 걸리는 일정이 ${wet}곳 있어요. 주황 칸의 '실내 장소 보기'를 눌러 바꿔요.`
+    : S.day === 'today' && S.rain ? `${J('좋수다!')} 비 오는 동안은 실내에 있도록 짜 뒀어요. 점심 칸을 누르면 근처 식당을 찾아 줄게요.`
+    : `${J('좋수다!')} 차를 1시간 넘게 타는 구간 다음에는 쉬는 시간을 넣었어요.`;
+  body.innerHTML = `<div class="daytabs" role="group" aria-label="날짜"><button type="button" data-day="today" aria-pressed="${S.day === 'today'}">오늘 · 2일째</button><button type="button" data-day="tomorrow" aria-pressed="${S.day === 'tomorrow'}">내일 · 3일째</button></div>
+    ${say(msg)}
+    <p class="sec">8:40 ${STAY.name} 출발</p>
+    ${timelineHTML(items, true)}
+    <div style="margin-top:14px;display:grid;gap:6px">
+      <button class="btn line" type="button" id="addPlace">＋ 장소 더하기</button>
+      ${S.prevPlan && S.day === 'today' ? `<button class="btn quiet" type="button" id="undo">원래 일정으로 되돌리기</button>` : ''}
+    </div>
+    <p class="note">이동 시간은 ${S.move} 기준 예상값이에요.</p>`;
+  body.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { S.day = b.dataset.day; renderS4(); });
+  bindOpen('#s4body .tl');
+  body.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => openFind('rain'));
+  body.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => { S.mealIdx = +b.dataset.meal; S.s3mode = 'meal'; go('s3'); });
+  $('addPlace').onclick = () => openFind(S.rain && S.day === 'today' ? 'rain' : 'kid');
+  const u = $('undo'); if (u) u.onclick = undo;
+}
+function undo() {
+  if (!S.prevPlan) return;
+  S.plans.today = S.prevPlan; S.prevPlan = null;
+  RENDER[S.current](); toast('원래 일정으로 되돌렸어요.');
+}
+
+/* ───────── S5 버스 (예시 데이터) ───────── */
+let busSec = 7 * 60, busTimer = null;
+function renderS5() {
+  const m = Math.ceil(busSec / 60);
+  $('s5body').innerHTML = `${say(`가까운 정류장에 공항 가는 버스가 ${m}분 뒤에 와요. 지금 걸어가면 넉넉해요.`)}
+    <div class="bus">
+      <div class="stopname">📍 ○○ 정류장 · 걸어서 3분</div>
+      <div class="route"><span class="num">○○○번</span><b>제주공항 방면</b></div>
+      <div class="eta" id="eta">${m}<small>분 뒤 도착</small></div>
+      <div class="stopname">다음 버스는 ${m + 20}분 뒤 · 이 버스로 가는 다음 일정: 18:30 제주공항 출발</div>
+    </div>
+    <button class="switch" type="button" role="switch" aria-checked="${S.busAlarm}" id="busAlarm"><div><b>막차 알림 받기</b><small>숙소로 가는 노선의 막차 30분 전에 알려 줘요</small></div><span class="knob"></span></button>
+    <p class="sec">정류장 지도</p>
+    <div class="map"><svg viewBox="0 0 340 120" role="img" aria-label="정류장 위치 그림"><rect width="340" height="120" fill="#EEF3EA"/><path d="M0 70 H340" stroke="#fff" stroke-width="16"/><path d="M150 0 V120" stroke="#fff" stroke-width="12"/>
+      <circle cx="90" cy="88" r="8" fill="#257DE0" stroke="#fff" stroke-width="2"/><text x="90" y="110" font-size="11" text-anchor="middle" font-weight="700" fill="#1B64BE">지금 여기</text>
+      <rect x="196" y="40" width="22" height="18" rx="4" fill="#F47230"/><text x="207" y="53" font-size="11" text-anchor="middle">🚌</text><text x="207" y="32" font-size="11" text-anchor="middle" font-weight="700">○○ 정류장</text>
+      <path d="M98 84 Q150 84 196 58" stroke="#257DE0" stroke-width="2.5" stroke-dasharray="5 4" fill="none"/></svg></div>
+    <button class="switch" type="button" role="switch" aria-checked="${S.offline}" id="offline"><div><b>저장해 둔 시간표 보기</b><small>인터넷이 약한 곳에서도 볼 수 있어요</small></div><span class="knob"></span></button>
+    ${S.offline ? `${say('지금은 인터넷이 약해요. 마지막으로 받은 시간표를 보여 줄게요.')}<table class="tt"><thead><tr><th>출발</th><th>노선</th><th>방면</th></tr></thead><tbody>
+      <tr><td>15:10</td><td>○○○번</td><td>제주공항</td></tr><tr><td>15:30</td><td>○○○번</td><td>제주공항</td></tr><tr><td>15:50</td><td>○○○번</td><td>제주공항</td></tr><tr><td>21:40</td><td>○○○번</td><td>막차</td></tr></tbody></table>` : ''}
+    <p class="note">버스 노선·시간은 모두 예시예요. 실제 앱에서는 버스 정보로 채워요.</p>`;
+  $('busAlarm').onclick = () => { S.busAlarm = !S.busAlarm; renderS5(); if (S.busAlarm) toast('좋수다! 막차 30분 전에 알려 줄게요.'); };
+  $('offline').onclick = () => { S.offline = !S.offline; renderS5(); };
+  clearInterval(busTimer);
+  busTimer = setInterval(() => { if (S.current !== 's5') return clearInterval(busTimer); busSec = busSec > 60 ? busSec - 1 : 7 * 60; const e = $('eta'); if (e) e.firstChild.nodeValue = Math.ceil(busSec / 60); }, 1000);
+}
+
+/* ───────── 저장한 곳 ───────── */
+function renderSaved() {
+  const list = [...S.saved].map(get), ore = list.filter(isOreum), other = list.filter(x => !isOreum(x));
+  $('savedbody').innerHTML = list.length
+    ? `${say('저장해 둔 곳이에요. 눌러서 오늘 일정에 넣을 수 있어요.')}${ore.length ? oreumList(ore, false) : ''}${other.length ? `<div style="height:10px"></div>${placeList(other)}` : ''}`
+    : `${say('아직 저장한 곳이 없어요. 장소를 열고 ☆ 저장하기를 눌러 보세요.')}<button class="btn line" type="button" id="toFind">오름 둘러보기</button>`;
+  bindOpen('#savedbody');
+  const f = $('toFind'); if (f) f.onclick = () => openFind('kid');
+}
+
+/* ───────── 취향 입력 (질문 4개, 한 화면에 하나씩) → 추천 ───────── */
+const PQ = [
+  { key: 'who', title: '누구와 가나요?', say: '누구랑 가는지 알려 주면 딱 맞는 오름을 골라 줄게요.',
+    opts: [
+      { v: '혼자', ic: '🎒', label: '혼자', sub: '내 속도대로 천천히' },
+      { v: '커플', ic: '💑', label: '커플', sub: '둘이서 도란도란' },
+      { v: '가족', ic: '👨‍👩‍👧', label: '가족', sub: '아이, 부모님과 함께' },
+      { v: '친구', ic: '🧑‍🤝‍🧑', label: '친구', sub: '수다 떨며 같이' } ] },
+  { key: 'walk', title: '얼마나 걸을 수 있나요?', say: '오름 입구에서 정상까지 걷는 시간이에요. 편한 만큼만 골라요.',
+    opts: [
+      { v: 10, ic: '🌱', label: '10분 이내', sub: '숨이 차지 않아요' },
+      { v: 20, ic: '🚶', label: '20분 이내', sub: '가볍게 한 번 걷는 정도' },
+      { v: 30, ic: '🥾', label: '30분 이내', sub: '오르막이 조금 있어도 괜찮아요' },
+      { v: 60, ic: '⛰️', label: '오래 걸어도 좋아요', sub: '30분이 넘어도 괜찮아요' } ] },
+  { key: 'time', title: '시간은 얼마나 있나요?', say: '숙소(애월)에서 갔다 오는 이동 시간까지 따져서 골라 줄게요.',
+    opts: [
+      { v: 120, ic: '⏱️', label: '2시간쯤', sub: '가까운 곳 위주로' },
+      { v: 240, ic: '🕐', label: '반나절', sub: '4시간쯤' },
+      { v: 9999, ic: '🌞', label: '하루 종일', sub: '조금 멀어도 괜찮아요' } ] },
+  { key: 'scene', title: '어떤 풍경을 보고 싶나요?', say: `${J('좋수다!')} 마지막이에요. 가장 보고 싶은 풍경을 하나만 골라요.`,
+    opts: [
+      { v: 'sky', ic: '🌅', label: '일출·노을', sub: '하늘이 물드는 시간' },
+      { v: 'sea', ic: '🌊', label: '바다 전망', sub: '탁 트인 바다와 섬' },
+      { v: 'field', ic: '🌾', label: '억새·들판', sub: '능선과 들판을 따라 걷기' },
+      { v: 'forest', ic: '🌲', label: '숲길', sub: '나무 그늘과 새소리' },
+      { v: 'any', ic: '✨', label: '다 좋아요', sub: '어디든 괜찮아요' } ] }
+];
+const SCENES = [
+  { id: 'sky', name: '일출·노을', ic: '🌅', re: /^(일출|노을)/ },
+  { id: 'sea', name: '바다 전망', ic: '🌊', re: /바다|해안|섬|우도/ },
+  { id: 'field', name: '억새·들판', ic: '🌾', re: /억새|능선|들판/ },
+  { id: 'forest', name: '숲길', ic: '🌲', re: /숲|곶자왈|습지|새소리|삼나무/ }
+];
+const optOf = (q, v) => q.opts.find(o => o.v === v);
+const scenesOf = o => SCENES.filter(s => o.moodTags.some(t => s.re.test(t)));
+const needMin = o => round5(drive(STAY.area, area(o)) * moveMul()) * 2 + o.climbMinutes * 2 + 15;   // 이동(왕복) + 걷기(왕복) + 경치 보는 시간
+const durText = m => m < 60 ? m + '분' : Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
+const prefDone = () => PQ.every(q => S.pref.a[q.key] != null);
+
+function prefBand() {
+  const done = prefDone(), a = S.pref.a;
+  const sum = done ? PQ.map(q => optOf(q, a[q.key]).label).join(' · ') : '';
+  return `<button class="band pref" type="button" id="bandPref"><span class="ic" aria-hidden="true">🧭</span><div><b>나한테 맞는 오름 찾기</b><small>${done ? '지난번 취향 · ' + esc(sum) : '질문 4개 · 1분이면 돼요'}</small></div><span class="go">${done ? '다시 ›' : '시작 ›'}</span></button>`
+    + (done ? '<button class="btn quiet" type="button" id="prefShow">고른 취향으로 바로 추천 보기</button>' : '');
+}
+
+function renderPref() {
+  const p = S.pref, q = PQ[p.step], last = p.step === PQ.length - 1, cur = p.a[q.key];
+  $('prefProg').textContent = `${p.step + 1}/${PQ.length}`;
+  $('prefBack').setAttribute('aria-label', p.step ? '이전 질문' : '홈으로');
+  $('prefBody').innerHTML = `<div class="steps" role="img" aria-label="질문 ${p.step + 1}/${PQ.length}">${PQ.map((_, i) => `<i class="${i <= p.step ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="q"><h2 tabindex="-1">${q.title}</h2>${say(q.say)}
+    <div class="choices" role="radiogroup" aria-label="${q.title}">${q.opts.map(o => `<button class="choice" type="button" role="radio" aria-checked="${cur === o.v}" data-v="${o.v}"><span aria-hidden="true">${o.ic}</span><div class="tx"><b>${o.label}</b><small>${o.sub}</small></div></button>`).join('')}</div></div>`;
+  $('prefFoot').innerHTML = `<button class="btn ${last ? 'accent' : 'primary'}" type="button" id="prefNext" ${cur == null ? 'disabled' : ''}>${last ? '추천 받기' : '다음'}</button>`;
+  $('prefBody').querySelectorAll('.choice').forEach(c => c.onclick = () => {
+    const o = q.opts.find(x => String(x.v) === c.dataset.v); p.a[q.key] = o.v;
+    $('prefBody').querySelectorAll('.choice').forEach(x => x.setAttribute('aria-checked', x === c));
+    $('prefNext').disabled = false;
+  });
+  $('prefNext').onclick = () => { if (last) go('recs'); else { p.step++; renderPref(); } };
+  const h = $('prefBody').querySelector('h2'); if (h && p.step) h.focus({ preventScroll: true });
+  $('prefBody').scrollTop = 0;
+}
+$('prefBack').onclick = () => { if (S.pref.step > 0) { S.pref.step--; renderPref(); } else back(); };
+
+/* 점수 규칙은 docs/추천규칙.md 와 같아요. 바꾸면 두 곳을 함께 고쳐 주세요. */
+const RULE = { who: 3, walkOK: 3, walkLow: 2, walkNear: 1, timeOK: 3, timeLow: 2, timeNear: 1, scene: 3, sceneAny: 1, rain: 1, season: 1, lowRatio: 0.5 };
+function scoreOf(o) {
+  const a = S.pref.a, why = [], miss = [];
+  let s = 0;
+  if (o.companions.includes(a.who)) { s += RULE.who; why.push(`'${a.who}' 동행에 어울리고`); }
+  else miss.push(`'${a.who}' 동행에는 덜 어울려요`);
+  const wl = optOf(PQ[1], a.walk).label;
+  if (o.climbMinutes <= a.walk) { const full = o.climbMinutes >= a.walk * RULE.lowRatio; s += full ? RULE.walkOK : RULE.walkLow; why.push(a.walk >= 60 ? `정상까지 ${o.climbMinutes}분이라 걷기 부담이 적고` : `정상까지 ${o.climbMinutes}분이라 ${wl}로 걸을 수 있고`); }
+  else if (o.climbMinutes <= a.walk + 10) { s += RULE.walkNear; miss.push(`정상까지 ${o.climbMinutes}분으로 조금 더 걸어요`); }
+  else miss.push(`정상까지 ${o.climbMinutes}분으로 오래 걸어요`);
+  const need = needMin(o), tl = optOf(PQ[2], a.time).label;
+  if (need <= a.time) { const refT = a.time >= 9999 ? 480 : a.time; s += need >= refT * RULE.lowRatio ? RULE.timeOK : RULE.timeLow; why.push(a.time >= 9999 ? `다녀오는 데 약 ${durText(need)}이라 하루 일정으로 넉넉하고` : `다녀오는 데 약 ${durText(need)}이라 ${tl} 안에 다녀올 수 있고`); }
+  else if (need <= a.time * 1.3) { s += RULE.timeNear; miss.push(`다녀오는 데 약 ${durText(need)}으로 시간이 빠듯해요`); }
+  else miss.push(`다녀오는 데 약 ${durText(need)}이 걸려요`);
+  const sc = scenesOf(o), want = SCENES.find(x => x.id === a.scene);
+  if (a.scene === 'any') { if (sc.length) { s += RULE.sceneAny; why.push(`${sc.slice(0, 2).map(x => x.name).join('·')}도 볼 수 있고`); } }
+  else if (sc.some(x => x.id === a.scene)) { s += RULE.scene; why.push(`${want.name}을 볼 수 있고`); }
+  else miss.push(`${want.name}은 아쉬워요`);
+  if (S.rain && o.rainOK) s += RULE.rain;
+  if (inSeason(o)) s += RULE.season;
+  let line = why.length ? why.join(', ').replace(/어울리고$/, '어울려요').replace(/적고$/, '적어요').replace(/있고$/, '있어요').replace(/넉넉하고$/, '넉넉해요') + '.' : '조건에 딱 맞지는 않지만 가까운 곳이에요.';
+  if (miss.length) line += ` 다만 ${miss[0]}.`;
+  return { s, line };
+}
+const gap = o => { const a = S.pref.a, ref = a.walk >= 60 ? 40 : a.walk; return Math.abs(ref - o.climbMinutes); };   // 고른 걷는 시간에 가까울수록 앞
+function recommend() {
+  const list = OREUMS.map(o => ({ o, ...scoreOf(o) }))
+    .sort((x, y) => (y.s - x.s) || (gap(x.o) - gap(y.o)) || (x.o.id - y.o.id))
+    .slice(0, 3);
+  return list;
+}
+/* ───────── AI 추천 (config.js 의 provider 가 'none' 이면 부르지 않음) ─────────
+   요청·답의 형식은 docs/AI연결구조.md, 고정 지시는 prompts/system-prompt.md */
+const AICFG = () => (window.GAEDANG_CONFIG && window.GAEDANG_CONFIG.ai) || { provider: 'none' };
+const aiOn = () => ['http', 'mock'].includes(AICFG().provider);
+let _sysPrompt = null;
+async function loadSystemPrompt() {
+  if (_sysPrompt) return _sysPrompt;
+  const r = await fetch(AICFG().systemPromptPath || 'prompts/system-prompt.md');
+  if (!r.ok) throw new AIError('prompt', '고정 지시 파일을 읽지 못했어요');
+  return (_sysPrompt = await r.text());
+}
+class AIError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+function buildAIRequest(system) {
+  const a = S.pref.a;
+  return {
+    schemaVersion: 1,
+    system,
+    input: {
+      preferences: { who: a.who, walkMaxMinutes: a.walk, timeMaxMinutes: a.time >= 9999 ? null : a.time, scene: a.scene,
+        labels: PQ.map(q => ({ question: q.title, answer: optOf(q, a[q.key]).label })) },
+      context: { rain: !!S.rain, season, stay: STAY.name, move: S.move || '렌터카' },
+      oreums: OREUMS.map(o => ({ id: o.id, name: o.name, location: o.location, region: o.region, climbMinutes: o.climbMinutes,
+        roundTripMinutes: needMin(o), difficulty: o.difficulty, companions: o.companions, moodTags: o.moodTags, rainOK: o.rainOK, bestSeasons: o.bestSeasons,
+        oneLine: o.oneLine, checkNeeded: (o.checkNeeded || []).map(c => c.field) }))
+    }
+  };
+}
+function parseAIAnswer(data) {
+  if (typeof data === 'string') { try { data = JSON.parse(data.replace(/^```(?:json)?\s*|\s*```$/g, '')); } catch { throw new AIError('invalid', '답이 약속한 형식이 아니에요'); } }
+  if (!data || typeof data !== 'object') throw new AIError('invalid', '답이 비어 있어요');
+  if (data.error) throw new AIError('declined', data.message || 'AI가 추천을 못 했어요');
+  const n = AICFG().pickCount || 3, recs = data.recommendations;
+  if (!Array.isArray(recs) || recs.length !== n) throw new AIError('invalid', `추천이 ${n}곳이 아니에요`);
+  const seen = new Set();
+  const out = recs.map(r => {
+    const o = OREUMS.find(x => x.id === r.id);
+    if (!o) throw new AIError('invalid', 'oreums.json에 없는 오름이 들어 있어요');
+    if (seen.has(o.id)) throw new AIError('invalid', '같은 오름이 두 번 들어 있어요');
+    seen.add(o.id);
+    if (typeof r.reason !== 'string' || !r.reason.trim() || typeof r.course !== 'string' || !r.course.trim()) throw new AIError('invalid', '추천 이유나 코스 설명이 비어 있어요');
+    return { o, reason: r.reason.trim().slice(0, 200), course: r.course.trim().slice(0, 300) };
+  });
+  return { items: out, note: typeof data.note === 'string' ? data.note.trim().slice(0, 100) : '' };
+}
+async function callAI() {
+  const c = AICFG();
+  if (c.provider === 'mock') {   // 서버 없이 화면만 시험하는 가짜 AI: 규칙 추천으로 답을 만든다
+    await new Promise(r => setTimeout(r, 600));
+    return { schemaVersion: 1, recommendations: recommend().map(({ o, line }) => ({ id: o.id, reason: line.split(' 다만')[0].replace(/^'[^']*' 동행에 어울리고, /, ''),
+      course: `숙소에서 차로 약 ${round5(drive(STAY.area, area(o)) * moveMul())}분 가서 정상까지 ${o.climbMinutes}분 걸어요. 다녀오는 데 모두 약 ${durText(needMin(o))} 걸려요.` })), note: '시험용 가짜 AI의 답이에요.' };
+  }
+  if (!c.endpoint) throw new AIError('config', 'config.js에 endpoint가 비어 있어요');
+  const system = await loadSystemPrompt();
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), c.timeoutMs || 15000);
+  try {
+    const r = await fetch(c.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(buildAIRequest(system)), signal: ctl.signal });
+    if (!r.ok) throw new AIError('http', `서버가 ${r.status} 오류를 보냈어요`);
+    return await r.text();   // 문자열로 받아 parseAIAnswer가 JSON으로 읽고 검사한다
+  } catch (e) {
+    if (e instanceof AIError) throw e;
+    throw new AIError(e.name === 'AbortError' ? 'timeout' : 'network', e.name === 'AbortError' ? '답이 너무 늦어요' : '서버에 연결하지 못했어요');
+  } finally { clearTimeout(t); }
+}
+async function askAI() {
+  const ai = S.ai; ai.status = 'loading'; renderRecs();
+  try { ai.result = parseAIAnswer(await callAI()); ai.status = 'done'; }
+  catch (e) { ai.status = 'fallback'; ai.msg = e instanceof AIError ? e.message : '알 수 없는 문제가 생겼어요'; }
+  if (S.current === 'recs') renderRecs();
+}
+function aiPanel() {
+  const ai = S.ai;
+  const head = '<b>🤖 AI 추천</b>';
+  if (!aiOn()) return `<div class="aipanel off">${head}<p>AI 연결은 아직 꺼져 있어요. 아래는 점수 규칙으로 고른 추천이에요.</p><button class="btn line" type="button" disabled aria-disabled="true">AI 연결 안 함</button></div>`;
+  if (ai.status === 'loading') return `<div class="aipanel" role="status">${head}<p>오당이가 오름을 고르는 중이에요… 잠시만요.</p></div>`;
+  if (ai.status === 'done') return `<div class="aipanel on">${head}<p>AI가 고른 3곳이에요.${ai.result.note ? ' ' + esc(ai.result.note) : ''}</p><button class="btn line" type="button" id="aiRule">규칙 추천으로 보기</button></div>`;
+  if (ai.status === 'fallback') return `<div class="aipanel warn" role="status">${head}<p>AI가 답하지 못했어요 (${esc(ai.msg)}). 대신 규칙 추천을 보여 드려요.</p><button class="btn line" type="button" id="aiAsk">다시 물어보기</button></div>`;
+  return `<div class="aipanel">${head}<p>규칙 추천 말고, AI에게도 코스까지 물어볼 수 있어요.</p><button class="btn line" type="button" id="aiAsk">AI에게 물어보기</button></div>`;
+}
+function recCard(o, i, badge, whyHtml, extra) {
+  const chk = (o.checkNeeded || []).length, d = round5(drive(STAY.area, area(o)) * moveMul());
+  return `<button class="place rec" type="button" data-id="${o.id}">
+        <div class="top"><h3>${i + 1}. ${esc(o.name)}</h3>${badge}</div>
+        <div class="meta">${esc(o.location)} · ${esc(o.oneLine)}</div>
+        <p class="why"><b>왜 추천했나요?</b> ${whyHtml}</p>${extra || ''}
+        <div class="tags"><span class="tag">⛰ 정상까지 ${o.climbMinutes}분</span><span class="tag">${moveWord().slice(3)} 약 ${d}분</span>${S.rain ? `<span class="tag ${o.rainOK ? 'ok' : ''}">${o.rainOK ? '☔ 비가 와도 다녀올 만해요' : '⛅ 비가 그친 뒤에 가요'}</span>` : ''}${chk ? `<span class="tag chk">확인 필요 ${chk}</span>` : ''}</div>
+      </button>`;
+}
+function renderRecs() {
+  const a = S.pref.a, box = $('recsbody');
+  if (!prefDone()) {
+    box.innerHTML = `${say('아직 질문에 다 답하지 않았어요. 질문 4개에 먼저 답해 주세요.')}<button class="btn primary" type="button" id="recsStart">질문 시작하기</button>`;
+    $('recsStart').onclick = () => { S.pref.step = 0; go('pref', { reset: true }); }; return;
+  }
+  const key = JSON.stringify([a, !!S.rain]);
+  if (S.ai.key !== key) S.ai = { key, status: 'idle', result: null, msg: '', rule: false };
+  const ai = S.ai, MAX = RULE.who + RULE.walkOK + RULE.timeOK + RULE.scene;
+  const sum = PQ.map(q => { const o = optOf(q, a[q.key]); return `<span>${o.ic} ${o.label}</span>`; }).join('');
+  const showAI = ai.status === 'done';
+  let cards;
+  if (showAI) cards = ai.result.items.map(({ o, reason, course }, i) => recCard(o, i, '<span class="score ai">AI</span>', esc(reason), `<p class="course"><b>🧭 코스</b> ${esc(course)}</p>`)).join('');
+  else cards = recommend().map(({ o, s, line }, i) => recCard(o, i, `<span class="score" aria-label="점수 ${s}점">${s}점</span>`, esc(line))).join('');
+  box.innerHTML = `${say(`${J('좋수다!')} 고른 취향에 가장 잘 맞는 오름 3곳이에요. ${showAI ? '' : `취향 점수는 ${MAX}점 만점이고, 비·제철 보너스가 조금 붙어요.`}`)}
+    <div class="chipsum" aria-label="고른 취향">${sum}</div>
+    ${aiPanel()}
+    <div class="list">${cards}</div>
+    <div style="margin-top:14px;display:grid;gap:6px"><button class="btn line" type="button" id="recsAgain">다시 고르기</button></div>
+    <p class="note">${showAI ? 'AI 답은 oreums.json 안의 오름만 고르도록 검사해요. ' : '점수 규칙은 docs/추천규칙.md에 있어요. '}'확인 필요'가 붙은 곳은 가기 전에 한 번 더 확인해 주세요. 이동 시간은 애월 숙소 기준 예상값이에요.</p>`;
+  $('recsAgain').onclick = () => { S.pref.step = 0; go('pref', { reset: true }); };
+  const ask = $('aiAsk'); if (ask) ask.onclick = askAI;
+  const rl = $('aiRule'); if (rl) rl.onclick = () => { ai.status = 'idle'; renderRecs(); };
+  bindOpen('#recsbody');
+  if (ai.status === 'idle' && aiOn() && AICFG().autoAsk && !ai.auto) { ai.auto = true; askAI(); }
+}
+
+const RENDER = { s1: renderS1, s2: renderS2, s3: renderS3, s4: renderS4, s5: renderS5, saved: renderSaved, pref: renderPref, recs: renderRecs };
+
+/* ───────── 토스트 · 알림 ───────── */
+let toastT;
+function toast(text, btn, fn) {
+  $('toastText').textContent = text;
+  const b = $('toastBtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = () => { $('toast').classList.remove('on'); fn(); }; }
+  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), btn ? 6000 : 2800);
+}
+let pushT;
+function push(kind) {
+  if (S.current === 's1') finishS1();
+  const p = $('push'), w = wetRows(S.plans.today)[0];
+  p.innerHTML = kind === 'rain'
+    ? `${ODANG}<div><small>가당오당 · 지금</small><span><b>아이고, 오늘 오후 2시까지 비가 와요.</b> ${w ? esc(get(w.id).name) + ' 대신 ' : ''}아이랑 갈 실내 장소를 찾아 뒀어요.</span></div>`
+    : `${ODANG}<div><small>가당오당 · 지금</small><span><b>숙소 가는 ○○○번 막차가 30분 남았어요.</b> 지금 정류장으로 가면 넉넉해요.</span></div>`;
+  p.onclick = () => { p.classList.remove('on'); if (kind === 'rain') { S.s3mode = 'rain'; S.history = []; go('s3', { noHistory: true }); S.history = ['s2']; } else { S.history = []; go('s5', { noHistory: true }); S.history = ['s2']; } };
+  p.classList.add('on'); clearTimeout(pushT); pushT = setTimeout(() => p.classList.remove('on'), 7000);
+}
+
+/* ───────── 시연 조작 ───────── */
+function setRain(on) {
+  S.rain = on; $('wRain').setAttribute('aria-pressed', on); $('wSun').setAttribute('aria-pressed', !on);
+  if (S.current) RENDER[S.current]();
+}
+$('wRain').onclick = () => setRain(true);
+$('wSun').onclick = () => setRain(false);
+$('pushRain').onclick = () => { setRain(true); push('rain'); };
+$('pushBus').onclick = () => push('bus');
+$('restart').onclick = () => { S.s1step = 0; S.plans = defaultPlans(); S.prevPlan = null; S.saved.clear(); S.pick = null; S.mealIdx = null; S.pref = { step: 0, a: {} }; S.ai = { key: null, status: "idle", result: null, msg: "" }; go('s1', { reset: true }); };
+
+/* ───────── 시작: oreums.json 읽기 ───────── */
+(async function start() {
+  setRain(true);
+  try {
+    const res = await fetch('oreums.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    OREUMS = (await res.json()).oreums;
+  } catch (e) {
+    document.querySelector('.views').innerHTML = `<div class="scroll" style="padding-top:40px">${say('oreums.json을 읽지 못했어요. 파일을 바로 열면 브라우저가 막아요. 웹 서버(GitHub Pages나 로컬 서버)로 열어 주세요.')}</div>`;
+    return;
+  }
+  S.plans = defaultPlans();
+  go('s1', { reset: true });
+})();
+</script>
+</body>
+</html>
